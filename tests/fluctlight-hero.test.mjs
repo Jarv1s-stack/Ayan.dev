@@ -23,3 +23,14 @@ test('the scene supports embedded sizing and the assistant controls its activity
   assert.match(assistant, /setThinking\(true\)/);
   assert.match(assistant, /setSpeaking\(true\)/);
 });
+
+test('the hero docks the shared chat below the scene', async () => {
+  const html = await read('index.html');
+  const assistant = await read('ai-assistant.js');
+  const css = await read('fluctlight-hero.css');
+  assert.match(html, /aria-controls="ai-hero-slot"/);
+  assert.match(html, /id="ai-hero-slot"[^>]*hidden/);
+  assert.match(assistant, /slot\.appendChild\(els\.panel\)/);
+  assert.match(assistant, /trigger\.setAttribute\('aria-expanded', 'true'\)/);
+  assert.match(css, /#ai-panel\.ai-panel-hero\s*\{\s*position:relative/);
+});

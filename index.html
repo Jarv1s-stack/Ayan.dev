@@ -82,14 +82,16 @@
       <div class="fluctlight-stage">
         <img class="fluctlight-fallback" src="assets/fluctlight-fallback.svg" alt="" aria-hidden="true">
         <canvas id="stage" data-embedded aria-label="Fluctlight 3D" role="img"></canvas>
+        <div class="fluctlight-hud" aria-hidden="true"><span>FL / 01</span><span>CORE SIGNAL</span></div>
       </div>
       <div class="fluctlight-hero__actions">
-        <button type="button" class="fluctlight-talk" data-fluctlight-chat>
+        <button type="button" class="fluctlight-talk" data-fluctlight-chat aria-expanded="false" aria-controls="ai-hero-slot">
           <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
           <span data-i18n="fluct_talk">Talk to Fluctlight</span>
         </button>
         <a href="projects/fluctlight/" data-i18n="fluct_full">Full experience ↗</a>
       </div>
+      <div id="ai-hero-slot" class="fluctlight-chat-slot" hidden></div>
     </section>
   </div>
 </section>

@@ -26,6 +26,13 @@
 .fluctlight-fallback{ object-fit:contain; pointer-events:none; }
 .fluctlight-stage.is-ready canvas{ opacity:1; }
 .fluctlight-stage.is-ready .fluctlight-fallback{ display:none; }
+.fluctlight-hud{
+  position:absolute; inset:12px; display:flex; justify-content:space-between; align-items:flex-end;
+  pointer-events:none; color:#75b9d0; font:500 .61rem var(--font-mono); letter-spacing:.08em;
+}
+.fluctlight-hud span{ padding:5px 6px; opacity:.72; }
+.fluctlight-hud span:first-child{ border-left:1px solid #52859f; border-bottom:1px solid #52859f; }
+.fluctlight-hud span:last-child{ border-right:1px solid #52859f; border-bottom:1px solid #52859f; }
 .fluctlight-hero__actions{
   justify-content:space-between; flex-wrap:wrap; border-top:1px solid #20303d;
 }
@@ -37,6 +44,22 @@
 .fluctlight-talk:hover{ background:#20433f; }
 .fluctlight-hero__actions a{ color:#a9bdc9; font-size:.8rem; text-decoration:underline; text-underline-offset:3px; }
 .fluctlight-hero :focus-visible{ outline:2px solid #52e8d4; outline-offset:3px; }
+.fluctlight-chat-slot[hidden]{ display:none; }
+.fluctlight-chat-slot{ border-top:1px solid #263d49; background:var(--surface); }
+#ai-panel.ai-panel-hero{
+  position:relative; inset:auto; z-index:auto; width:100%; height:300px; min-height:0;
+  border:0; border-radius:0; box-shadow:none; opacity:1; transform:none; pointer-events:auto;
+}
+#ai-panel.ai-panel-hero .ai-header{ padding:10px 16px; }
+#ai-panel.ai-panel-hero .ai-messages{ padding:12px 16px; }
+#ai-panel.ai-panel-hero .ai-input-row{ padding:10px 14px; }
+.welcome:has(.fluctlight-hero.is-chat-open) .wrap{ align-items:start; }
+@media(min-width:621px){
+  .welcome:has(.fluctlight-hero.is-chat-open) .hero-copy{
+    position:sticky; top:calc(var(--header-h) + 24px); margin-top:clamp(24px, 7vh, 90px);
+  }
+}
+#ai-launcher.is-hidden{ visibility:hidden; }
 @media(max-width:620px){
   .fluctlight-in-view #ai-launcher{ visibility:hidden; }
   .welcome .wrap{ display:flex; flex-direction:column; align-items:stretch; }
@@ -52,5 +75,6 @@
   .welcome .hero-copy h2,.welcome .hero-copy p.hello{ margin-bottom:12px; }
   .welcome .hero-copy .avail,.welcome .hero-copy h1{ margin-bottom:0; }
   .fluctlight-stage{ height:clamp(235px, 68vw, 340px); }
+  #ai-panel.ai-panel-hero{ height:265px; }
   .fluctlight-hero__heading,.fluctlight-hero__actions{ padding:13px 15px; }
 }

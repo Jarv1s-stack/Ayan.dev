@@ -34,7 +34,7 @@ let motionEnabled = !REDUCED;
 
 const COUNTS = {
   shell: embedded ? 8000 : SMALL ? 7200 : 11000,
-  filaments: embedded ? 340 : SMALL ? 340 : 480,
+  filaments: embedded ? 18 : SMALL ? 28 : 42,
   segments: embedded ? 52 : SMALL ? 52 : 66,
   sparks: embedded ? 650 : SMALL ? 950 : 1500,
 };
@@ -119,7 +119,7 @@ float snoise(vec3 v){
 /* ------------------------------ core setup ------------------------ */
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !SMALL, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, embedded ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, embedded ? 1.25 : 2));
 renderer.setSize(initialSize.width, initialSize.height);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -144,7 +144,7 @@ if (embedded) {
   canvas.style.touchAction = 'pan-y';
 }
 
-const params = { chaos: 0.55, glow: 1.08, density: 0.85, pulse: 0.6 };
+const params = { chaos: 0.55, glow: 0.68, density: 0.85, pulse: 0.6 };
 
 const U = {
   uTime: { value: 0 },
@@ -192,14 +192,14 @@ const bg = new THREE.Mesh(
   new THREE.SphereGeometry(60, 24, 16),
   new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, depthTest: false,
-    uniforms: { uTop: { value: new THREE.Color(0x0a0b16) }, uBot: { value: new THREE.Color(0x03040a) } },
+    uniforms: { uTop: { value: new THREE.Color(0x151a35) }, uBot: { value: new THREE.Color(0x080c24) } },
     vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader: `
       uniform vec3 uTop; uniform vec3 uBot; varying vec3 vP;
       void main(){
         float t = clamp(vP.y*0.5+0.5, 0.0, 1.0);
         vec3 c = mix(uBot, uTop, pow(t, 1.3));
-        c += vec3(0.012, 0.008, 0.026) * (1.0 - abs(vP.y));
+        c += vec3(0.008, 0.008, 0.022) * (1.0 - abs(vP.y));
         gl_FragColor = vec4(c, 1.0);
       }`,
   })
@@ -210,19 +210,18 @@ scene.add(bg);
 /* ------------------------------ lattice shell --------------------- */
 
 function buildShell() {
-  const n = COUNTS.shell;
+  const rows = embedded ? 64 : 80;
+  const columns = embedded ? 112 : 144;
+  const n = rows * columns;
   const pos = new Float32Array(n * 3);
   const seed = new Float32Array(n);
-  const R = 1.72;
-  const golden = Math.PI * (3 - Math.sqrt(5));
+  const R = 1.76;
   for (let i = 0; i < n; i++) {
-    const y = 1 - (i / (n - 1)) * 2;
-    const r = Math.sqrt(Math.max(0, 1 - y * y));
-    const th = golden * i;
-    const jitter = 1 + (Math.random() - 0.5) * 0.012;
-    pos[i * 3] = Math.cos(th) * r * R * jitter;
-    pos[i * 3 + 1] = y * R * jitter;
-    pos[i * 3 + 2] = Math.sin(th) * r * R * jitter;
+    const lat = Math.PI * ((Math.floor(i / columns) + 0.5) / rows - 0.5);
+    const th = (i % columns) / columns * Math.PI * 2;
+    pos[i * 3] = Math.cos(th) * Math.cos(lat) * R;
+    pos[i * 3 + 1] = Math.sin(lat) * R;
+    pos[i * 3 + 2] = Math.sin(th) * Math.cos(lat) * R;
     seed[i] = Math.random();
   }
   const geo = new THREE.BufferGeometry();
@@ -237,14 +236,14 @@ function buildShell() {
       uniform float uTime, uProj, uChaos;
       varying float vA;
       void main(){
-        vec3 p = position * (1.0 + 0.008*sin(uTime*0.7 + aSeed*24.0));
+        vec3 p = position * (1.0 + 0.002*sin(uTime*0.7 + position.y*2.0));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         vec3 nrm = normalize(mat3(modelViewMatrix) * normalize(position));
         vec3 vd = normalize(-mv.xyz);
         float rim = pow(1.0 - abs(dot(nrm, vd)), 1.5);
         float tw = 0.35 + 0.65 * pow(abs(sin(uTime*1.1 + aSeed*47.0)), 2.0);
-        vA = (0.165 + rim * 0.46) * (0.45 + tw*0.6) * (0.7 + uChaos*0.4);
-        gl_PointSize = max(1.0, (0.0042 + rim*0.0055) * uProj / -mv.z);
+        vA = (0.12 + rim * 0.34) * (0.65 + tw*0.35);
+        gl_PointSize = max(1.0, (0.0038 + rim*0.0035) * uProj / -mv.z);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
@@ -260,6 +259,103 @@ function buildShell() {
 }
 const shell = buildShell();
 group.add(shell);
+
+/* A turbulent, luminous membrane inside the regular outer lattice. */
+function buildPlasma() {
+  const count = embedded ? 3500 : SMALL ? 6500 : 12000;
+  const positions = new Float32Array(count * 3);
+  const seeds = new Float32Array(count);
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < count; i++) {
+    const y = 1 - 2 * (i + 0.5) / count;
+    const r = Math.sqrt(1 - y * y);
+    const a = i * golden;
+    const radius = 1.28 + (Math.random() - 0.5) * 0.13;
+    positions[i * 3] = Math.cos(a) * r * radius;
+    positions[i * 3 + 1] = y * radius;
+    positions[i * 3 + 2] = Math.sin(a) * r * radius;
+    seeds[i] = Math.random();
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+  const material = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { ...U },
+    vertexShader: SNOISE + `
+      attribute float aSeed;
+      uniform float uTime, uProj, uChaos, uPulse;
+      varying float vAlpha;
+      varying vec3 vColor;
+      void main() {
+        vec3 p = position;
+        float twist = 0.13 * sin(uTime*0.32 + p.y*3.0);
+        mat2 turn = mat2(cos(twist), -sin(twist), sin(twist), cos(twist));
+        p.xz = turn * p.xz;
+        vec3 q = p*3.1 + vec3(uTime*0.12, -uTime*0.09, uTime*0.07);
+        float broad = snoise(q);
+        float fine = snoise(q*2.65 + vec3(9.1, 2.7, -5.4) + uTime*0.04);
+        float ridge = 1.0 - smoothstep(0.025, 0.29, abs(broad + fine*0.34));
+        float ripple = snoise(p*5.2 + vec3(0.0, uTime*0.11, 0.0));
+        p += normalize(p) * (0.075*ripple + 0.018*sin(uTime*1.5 + aSeed*21.0));
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float flick = 0.72 + 0.28*sin(uTime*2.0 + aSeed*53.0);
+        vAlpha = (0.025 + ridge*0.68) * flick * (0.78 + uChaos*0.26 + uPulse*0.08);
+        vColor = mix(vec3(0.015, 0.32, 0.44), vec3(0.035, 0.92, 0.76), ridge);
+        gl_PointSize = max(1.0, (0.004 + ridge*0.0045) * uProj / -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying float vAlpha;
+      varying vec3 vColor;
+      void main() {
+        float d = length(gl_PointCoord - 0.5) * 2.0;
+        if (d > 1.0) discard;
+        float glow = 1.0 - smoothstep(0.15, 1.0, d);
+        gl_FragColor = vec4(vColor * 1.15, glow * vAlpha);
+      }`,
+  });
+  return new THREE.Points(geometry, material);
+}
+const plasma = buildPlasma();
+group.add(plasma);
+
+/* Flowing fine structure on the inner surface, sampled in object space. */
+const membrane = new THREE.Mesh(
+  new THREE.SphereGeometry(1.30, 112, 72),
+  new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { ...U },
+    vertexShader: SNOISE + `
+      uniform float uTime;
+      varying vec3 vP;
+      void main() {
+        vP = normalize(position);
+        float swell = snoise(vP*3.2 + vec3(0.0, uTime*0.10, 0.0))*0.060;
+        swell += snoise(vP*8.0 - vec3(uTime*0.08, 0.0, 0.0))*0.022;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position*(1.0+swell), 1.0);
+      }`,
+    fragmentShader: SNOISE + `
+      uniform float uTime, uChaos, uPulse;
+      varying vec3 vP;
+      void main() {
+        vec3 p = normalize(vP);
+        float spin = 2.5*p.y + 0.24*sin(p.y*3.0 + uTime*0.38);
+        p.xz = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * p.xz;
+        vec3 q = p*4.5 + vec3(uTime*0.085, -uTime*0.055, uTime*0.06);
+        vec3 warp = vec3(snoise(q), snoise(q+vec3(13.4, 2.8, 7.1)), snoise(q-vec3(5.2, 9.6, 3.7)));
+        vec3 flow = p*11.5 + warp*(1.8 + uChaos*0.8);
+        float n = snoise(flow + vec3(0.0, uTime*0.12, 0.0));
+        float detail = snoise(flow*2.7 + vec3(uTime*0.10));
+        float ridge = 1.0 - smoothstep(0.035, 0.30, abs(n + detail*0.35));
+        float grain = 0.48 + 0.52 * smoothstep(-0.45, 0.45, detail);
+        float light = ridge * grain;
+        vec3 color = mix(vec3(0.015, 0.28, 0.44), vec3(0.055, 0.88, 0.70), ridge);
+        gl_FragColor = vec4(color * (1.15 + uPulse*0.12), light * 0.92);
+      }`,
+  })
+);
+group.add(membrane);
 
 /* ------------------------------ memory filaments ------------------ */
 
@@ -376,11 +472,11 @@ group.add(filaments);
 
 const coreGeo = new THREE.BufferGeometry();
 coreGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0]), 3));
-const CORE_COLOR_BASE = new THREE.Color(0xb9fff4);
+const CORE_COLOR_BASE = new THREE.Color(0x73fff1);
 const CORE_COLOR_SPEAK = new THREE.Color(0xfff0c2); // warm flash while speaking a word
 const core = new THREE.Points(coreGeo, new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  uniforms: { ...U, uColor: { value: new THREE.Color(0xb9fff4) } },
+  uniforms: { ...U, uColor: { value: CORE_COLOR_BASE.clone() } },
   vertexShader: `
     uniform float uTime, uProj, uPulse, uChaos;
     varying float vI;
@@ -389,7 +485,7 @@ const core = new THREE.Points(coreGeo, new THREE.ShaderMaterial({
       float beat = 0.72 + 0.28*sin(uTime*(1.0 + uPulse*3.2));
       float micro = 0.9 + 0.1*sin(uTime*11.0);
       vI = beat * micro * (0.42 + uChaos*0.5);
-      gl_PointSize = (0.42 + 0.22*beat) * uProj / -mv.z;
+      gl_PointSize = (2.5 + 0.35*beat) * uProj / -mv.z;
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: `
@@ -397,12 +493,38 @@ const core = new THREE.Points(coreGeo, new THREE.ShaderMaterial({
     void main(){
       float d = length(gl_PointCoord - 0.5) * 2.0;
       if (d > 1.0) discard;
-      float halo = pow(1.0 - d, 3.2);
-      float hot = pow(1.0 - d, 12.0);
-      gl_FragColor = vec4(uColor * (halo*0.55 + hot*2.0) * vI, (halo*0.45 + hot) * vI);
+      float halo = pow(1.0 - d, 2.6);
+      float hot = pow(1.0 - d, 7.0);
+      gl_FragColor = vec4(uColor * (halo*1.25 + hot*2.2) * vI, (halo*0.8 + hot) * vI);
     }`,
 }));
 group.add(core);
+
+// A soft inner glow spreads through the center of the membrane.
+const coreGlow = new THREE.Mesh(
+  new THREE.SphereGeometry(0.62, 40, 28),
+  new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { ...U },
+    vertexShader: `
+      varying vec3 vNormal, vView;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vNormal = normalize(normalMatrix * normal);
+        vView = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform float uTime, uPulse;
+      varying vec3 vNormal, vView;
+      void main() {
+        float facing = max(0.0, dot(normalize(vNormal), normalize(vView)));
+        float glow = pow(facing, 4.0) * (0.27 + 0.06*sin(uTime*(1.0+uPulse)));
+        gl_FragColor = vec4(vec3(0.10, 0.90, 0.78), glow);
+      }`,
+  })
+);
+group.add(coreGlow);
 
 /* ------------------------------ sparks ---------------------------- */
 
@@ -509,12 +631,61 @@ const rings = [
   buildRing(1.42, -0.55, 2.1, 0.03, 0x5ce0d2),
   buildRing(0.78, 2.4, -1.0, 0.06, 0xa8f0ff),
 ];
-rings.forEach((r) => group.add(r));
+// The readouts provide the visible outer rings without crossing the core.
+
+/* Small holographic readouts sit tangent to the outer sphere. */
+function buildReadout(direction, radius, phase) {
+  const mount = new THREE.Group();
+  const normal = new THREE.Vector3(...direction).normalize();
+  mount.position.copy(normal).multiplyScalar(1.73);
+  mount.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+  const spin = new THREE.Group();
+  const vertices = [];
+  const segment = (x1, y1, x2, y2) => vertices.push(x1, y1, 0, x2, y2, 0);
+  const arc = (r, start, end) => {
+    const steps = Math.ceil((end - start) * 22);
+    for (let i = 0; i < steps; i++) {
+      const a = start + (end - start) * i / steps;
+      const b = start + (end - start) * (i + 1) / steps;
+      segment(r * Math.cos(a), r * Math.sin(a), r * Math.cos(b), r * Math.sin(b));
+    }
+  };
+  arc(radius, phase, phase + 2.65);
+  arc(radius, phase + 3.1, phase + 5.7);
+  arc(radius * 0.84, 0, Math.PI * 2);
+  arc(radius * 0.63, phase + 0.5, phase + 4.3);
+  for (let i = 0; i < 40; i++) {
+    const a = i * Math.PI * 2 / 40;
+    const r = radius * (i % 5 === 0 ? 0.70 : 0.76);
+    segment(r * Math.cos(a), r * Math.sin(a), radius * 0.82 * Math.cos(a), radius * 0.82 * Math.sin(a));
+  }
+  for (let i = 0; i < 4; i++) {
+    const y = (i - 1.5) * radius * 0.13;
+    segment(-radius * 0.34, y, radius * (0.12 + (i % 3) * 0.09), y);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  const material = new THREE.LineBasicMaterial({
+    color: 0x67d9ef, transparent: true, opacity: 0.32,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  spin.add(new THREE.LineSegments(geometry, material));
+  mount.add(spin);
+  group.add(mount);
+  return spin;
+}
+const readouts = [
+  buildReadout([-0.65, 0.72, 0.58], 0.25, 0.4),
+  buildReadout([0.66, 0.63, 0.62], 0.30, 1.2),
+  buildReadout([-0.70, -0.48, 0.72], 0.32, 2.1),
+  buildReadout([0.68, -0.63, 0.55], 0.24, 0.8),
+  buildReadout([0.1, -0.88, 0.72], 0.26, 1.7),
+];
 
 /* ------------------------------ glitch bands ---------------------- */
 
 const bands = [];
-for (let i = 0; i < 5; i++) {
+for (let i = 0; i < (embedded ? 0 : 5); i++) {
   const w = 0.5 + Math.random() * 1.5;
   const h = 0.08 + Math.random() * 0.3;
   const mesh = new THREE.Mesh(
@@ -552,7 +723,7 @@ composer.addPass(new RenderPass(scene, camera));
 
 const bloom = new UnrealBloomPass(
   new THREE.Vector2(initialSize.width, initialSize.height),
-  params.glow, 0.42, 0.42
+    params.glow, 0.42, 0.82
 );
 composer.addPass(bloom);
 
@@ -561,7 +732,7 @@ const gradePass = new ShaderPass({
     tDiffuse: { value: null },
     uTime: { value: 0 },
     uAberr: { value: 0.0022 },
-    uGrain: { value: 0.018 },
+    uGrain: { value: 0.005 },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
   fragmentShader: `
@@ -600,6 +771,7 @@ const clock = new THREE.Clock();
 let animationFrame = null;
 let sceneTime = 0;
 let isInView = true;
+let lastRender = 0;
 
 let fitDistance = 7.5;
 function computeFit() {
@@ -642,12 +814,17 @@ function renderStatic() {
   composer.render();
 }
 
-function animate() {
+function animate(timestamp) {
   if (document.hidden || !motionEnabled || !isInView) {
     animationFrame = null;
     return;
   }
-  const dt = Math.min(clock.getDelta(), 0.05);
+  if (embedded && timestamp - lastRender < 1000 / 30) {
+    animationFrame = requestAnimationFrame(animate);
+    return;
+  }
+  lastRender = timestamp;
+  const dt = Math.min(clock.getDelta(), 0.1);
   sceneTime += dt;
   const t = sceneTime;
   U.uTime.value = t;
@@ -671,6 +848,10 @@ function animate() {
   group.rotation.x = Math.sin(t * wobbleFreq) * wobbleAmp;
   group.scale.setScalar(1 + Math.sin(t * (0.75 + activity * 2.4)) * (0.006 + activity * 0.018));
   filaments.rotation.y -= dt * 0.035 * (0.4 + params.chaos);
+  plasma.rotation.y += dt * (0.035 + voice.speaking * 0.035);
+  for (let i = 0; i < readouts.length; i++) {
+    readouts[i].rotation.z += dt * (i % 2 ? -0.10 : 0.08) * (1 + voice.speaking * 0.6);
+  }
   // rings spin up while the reply is spoken, giving the orb a distinct
   // "voice" gait instead of just brightness changes
   const ringBoost = 1 + voice.speaking * 1.6 + voice.thinking * 0.4 + voice.typing * 1.1;

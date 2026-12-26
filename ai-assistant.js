@@ -297,7 +297,10 @@
     renderWelcome();
     wireEvents();
     wireEditorTabs();
-    document.querySelector('[data-fluctlight-chat]')?.addEventListener('click', () => window.openAyanAI());
+    document.querySelector('[data-fluctlight-chat]')?.addEventListener('click', () => {
+      if (state.mode === 'hero' && state.open) closePanel();
+      else openHeroChat();
+    });
     startLauncherTyping();
     document.addEventListener('portfolio:language-changed', () => {
       state.lang = getLang();
@@ -354,12 +357,38 @@
   /* ===================== mount targets: floating pill vs. hero tab ===================== */
   function ensureFloating() {
     if (els.panel.parentElement !== document.body) document.body.appendChild(els.panel);
-    els.panel.classList.remove('ai-panel-embedded');
+    els.panel.classList.remove('ai-panel-embedded', 'ai-panel-hero');
     els.launcher.classList.remove('is-hidden');
+    els.launcher.inert = false;
+    const title = els.panel.querySelector('.ai-title');
+    if (title) title.textContent = UI_TEXT[state.lang].title;
     if (state.mode !== 'floating') {
       state.mode = 'floating';
       startLauncherTyping();
     }
+  }
+
+  function openHeroChat() {
+    const slot = document.getElementById('ai-hero-slot');
+    const trigger = document.querySelector('[data-fluctlight-chat]');
+    if (!slot || !trigger) { ensureFloating(); openPanel(); return; }
+    slot.hidden = false;
+    slot.appendChild(els.panel);
+    els.panel.classList.remove('open', 'ai-panel-embedded');
+    els.panel.classList.add('ai-panel-hero');
+    els.panel.inert = false;
+    els.panel.setAttribute('aria-hidden', 'false');
+    els.panel.querySelector('.ai-title').textContent = 'Fluctlight';
+    els.launcher.classList.add('is-hidden');
+    els.launcher.inert = true;
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.closest('.fluctlight-hero')?.classList.add('is-chat-open');
+    state.mode = 'hero';
+    state.open = true;
+    state.everOpened = true;
+    stopLauncherTyping();
+    els.input.focus({ preventScroll: true });
+    scrollToBottom();
   }
 
   function ensureEmbedded(slotEl) {
@@ -407,6 +436,11 @@
   /* Single entry point for every "open the assistant" trigger — the
      corner pill and the command palette both call this. */
   window.openAyanAI = function () {
+    if (state.mode === 'hero' && state.open) {
+      els.panel.scrollIntoView({ behavior: reduceMotionLocal ? 'auto' : 'smooth', block: 'nearest' });
+      els.input.focus({ preventScroll: true });
+      return;
+    }
     if (state.mode === 'embedded') {
       els.panel.scrollIntoView({ behavior: reduceMotionLocal ? 'auto' : 'smooth', block: 'center' });
       setTimeout(() => els.input && els.input.focus(), reduceMotionLocal ? 0 : 320);
@@ -569,6 +603,22 @@
 
   function closePanel() {
     stopVoice();
+    if (state.mode === 'hero') {
+      const trigger = document.querySelector('[data-fluctlight-chat]');
+      const slot = document.getElementById('ai-hero-slot');
+      if (slot) slot.hidden = true;
+      trigger?.setAttribute('aria-expanded', 'false');
+      trigger?.closest('.fluctlight-hero')?.classList.remove('is-chat-open');
+      ensureFloating();
+      state.open = false;
+      els.panel.classList.remove('open');
+      els.panel.setAttribute('aria-hidden', 'true');
+      els.panel.inert = true;
+      els.launcher.classList.remove('open');
+      els.launcher.setAttribute('aria-expanded', 'false');
+      trigger?.focus({ preventScroll: true });
+      return;
+    }
     state.open = false;
     els.panel.classList.remove('open');
     els.launcher.classList.remove('open');

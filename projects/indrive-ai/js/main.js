@@ -22,6 +22,11 @@ import { initSettings, resetCandidates } from './settings.js';
 import { toggleTheme, initTheme } from './theme.js';
 import { showToast } from './utils.js';
 
+document.getElementById('demo-entry')?.addEventListener('click', () => {
+  setCurrentUser({ id: 'demo', name: 'Demo viewer', email: 'demo@example.invalid', role: 'viewer' });
+  window.location.reload();
+});
+
 // Глобальные переменные
 window.candidates = [];
 window.filteredCandidates = [];

@@ -270,17 +270,17 @@ function buildShell() {
 const shell = buildShell();
 group.add(shell);
 
-// Short radial strokes respond to different voice bands at the outer edge.
+// Independently timed emissions rise from scattered points on the outer shell.
 function buildVoiceSpokes() {
   const count = embedded ? 700 : 1100;
   const positions = new Float32Array(count * 6);
   const sides = new Float32Array(count * 2);
   const seeds = new Float32Array(count * 2);
-  const golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < count; i++) {
-    const y = 1 - 2 * (i + 0.5) / count;
+    const y = Math.random() * 2 - 1;
     const r = Math.sqrt(1 - y*y);
-    const direction = [r*Math.cos(i*golden), y, r*Math.sin(i*golden)];
+    const angle = Math.random() * Math.PI * 2;
+    const direction = [r*Math.cos(angle), y, r*Math.sin(angle)];
     const seed = Math.random();
     for (let side = 0; side < 2; side++) {
       const vertex = i*2 + side;
@@ -293,28 +293,50 @@ function buildVoiceSpokes() {
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('aSide', new THREE.BufferAttribute(sides, 1));
   geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
-  const material = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U },
-    vertexShader: `
+  const vertexShader = `
       attribute float aSide, aSeed;
-      uniform float uTime, uOnset;
+      uniform float uTime, uOnset, uProj;
       uniform vec4 uAudio;
       varying float vAlpha;
       void main() {
         vec3 n = normalize(position);
         float band = aSeed < 0.34 ? uAudio.y : (aSeed < 0.72 ? uAudio.z : uAudio.w);
-        float ripple = 0.55 + 0.45*sin(n.y*19.0 + n.x*13.0 - uTime*3.0 + aSeed*5.0);
-        float spikeLength = 0.012 + (band*0.15 + uAudio.x*0.055 + uOnset*0.04)*ripple;
-        vec3 p = position + n*aSide*spikeLength;
+        float period = 1.8 + fract(aSeed*47.17)*3.2;
+        float age = fract(uTime/period + aSeed*19.73);
+        float span = 0.42 + fract(aSeed*31.41)*0.35;
+        float life = clamp(age/span, 0.0, 1.0);
+        float fade = sin(life*3.14159265);
+        float lift = sin(life*1.5707963);
+        float baseHeight = fract(aSeed*71.13)*0.055;
+        float height = 0.035 + fract(aSeed*23.67)*0.12 + band*0.13 + uAudio.x*0.04 + uOnset*0.03;
+        float trail = (0.009 + fract(aSeed*13.19)*0.033) * fade;
+        vec3 p = position + n*(baseHeight + lift*height - aSide*trail);
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         float rim = pow(1.0 - abs(dot(normalize(mat3(modelViewMatrix)*n), normalize(-mv.xyz))), 2.0);
-        vAlpha = rim * (0.025 + band*0.60 + uAudio.x*0.16) * (1.0 - aSide*0.5);
+        vAlpha = rim * fade * (0.06 + band*0.48 + uAudio.x*0.12) * (1.0 - aSide*0.65);
+        gl_PointSize = max(1.0, (0.008 + fract(aSeed*17.1)*0.006)*uProj / -mv.z);
         gl_Position = projectionMatrix * mv;
-      }`,
+      }`;
+  const material = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U },
+    vertexShader,
     fragmentShader: `varying float vAlpha;
       void main() { gl_FragColor = vec4(0.10, 0.75, 1.0, vAlpha); }`,
   });
-  return new THREE.LineSegments(geometry, material);
+  const heads = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U },
+    vertexShader,
+    fragmentShader: `varying float vAlpha;
+      void main() {
+        float d = length(gl_PointCoord - 0.5)*2.0;
+        if (d > 1.0) discard;
+        float a = (1.0 - smoothstep(0.1, 1.0, d))*vAlpha;
+        gl_FragColor = vec4(0.20, 0.85, 1.0, a);
+      }`,
+  });
+  const emissions = new THREE.Group();
+  emissions.add(new THREE.LineSegments(geometry, material), new THREE.Points(geometry, heads));
+  return emissions;
 }
 group.add(buildVoiceSpokes());
 
@@ -366,13 +388,15 @@ function buildPlasma() {
         float broad = snoise(q);
         float fine = snoise(q*2.7 + vec3(9.1, 2.7, -5.4));
         float ridge = 1.0 - smoothstep(0.025, 0.31, abs(broad + fine*0.34));
-        float waveA = sin(normal.y*11.0 + normal.x*4.0 + broad*1.8 - uTime*2.3);
-        float waveB = sin(normal.x*8.0 - normal.z*6.0 + fine*0.8 + uTime*1.7);
+        float waveA = sin(normal.y*11.0 + normal.x*4.0 + broad*1.8 - uTime*2.3 + 0.30*sin(phase + uTime*speed));
+        float waveB = sin(normal.x*8.0 - normal.z*6.0 + fine*0.8 + uTime*1.7 + 0.24*cos(phase*2.0));
         float wave = waveA*0.64 + waveB*0.36;
         float voice = clamp(uAudio.x*0.65 + uAudio.y*0.20 + uAudio.z*0.35, 0.0, 1.0);
         p += normal * wave * (0.055 + voice*0.09 + uOnset*0.03);
         p.y += wave * (0.045 + voice*0.07);
         p += crossAxis * uAudio.w * 0.012 * sin(phase*3.0 + uTime*speed*3.0);
+        p += crossAxis * 0.014 * sin(uTime*(0.7 + speed*0.6) + phase*2.3);
+        p.y += 0.012 * sin(uTime*speed*1.8 + phase*2.0);
         p += normal * 0.014 * sin(uTime*speed*2.1 + phase*4.0);
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         vec3 viewTangent = mat3(modelViewMatrix) * (axis + crossAxis*0.25);
@@ -382,7 +406,7 @@ function buildPlasma() {
         float clusterWeight = smoothstep(-0.55, 0.55, sin(normal.y*5.5 + normal.x*4.5 - uTime*1.9)*0.7 + broad*0.5);
         float facing = abs(dot(normalize(mat3(modelViewMatrix)*normal), normalize(-mv.xyz)));
         float edge = mix(0.52, 1.0, smoothstep(0.0, 0.55, facing));
-        vAlpha = (0.008 + ridge*ridge*1.25) * flick * mix(0.42, 1.55, crest) * mix(0.48, 1.2, clusterWeight) * edge * (0.85 + voice*0.45);
+        vAlpha = 0.86 * (0.008 + ridge*ridge*1.25) * flick * mix(0.42, 1.55, crest) * mix(0.48, 1.2, clusterWeight) * edge * (0.85 + voice*0.45);
         vColor = mix(vec3(0.015, 0.40, 0.46), vec3(0.055, 0.95, 0.76), ridge);
         gl_PointSize = max(1.0, (0.013 + ridge*0.018) * uProj / -mv.z);
         gl_Position = projectionMatrix * mv;
@@ -533,7 +557,7 @@ const core = new THREE.Points(coreGeo, new THREE.ShaderMaterial({
       vec4 mv = modelViewMatrix * vec4(position, 1.0);
       float beat = 0.72 + 0.28*sin(uTime*(1.0 + uPulse*3.2));
       float micro = 0.9 + 0.1*sin(uTime*11.0);
-      vI = beat * micro * (0.42 + uChaos*0.5);
+      vI = 0.90 * beat * micro * (0.42 + uChaos*0.5);
       gl_PointSize = (2.5 + 0.35*beat) * uProj / -mv.z;
       gl_Position = projectionMatrix * mv;
     }`,
@@ -569,7 +593,7 @@ const coreGlow = new THREE.Mesh(
       varying vec3 vNormal, vView;
       void main() {
         float facing = max(0.0, dot(normalize(vNormal), normalize(vView)));
-        float glow = pow(facing, 3.0) * (0.34 + 0.04*sin(uTime*(1.0+uPulse)) + uAudio.x*0.35 + uOnset*0.10);
+        float glow = pow(facing, 3.0) * (0.29 + 0.035*sin(uTime*(1.0+uPulse)) + uAudio.x*0.30 + uOnset*0.09);
         gl_FragColor = vec4(vec3(0.10, 0.90, 0.78), glow);
       }`,
   })
@@ -926,7 +950,7 @@ function animate(timestamp) {
 
   U.uPulse.value = Math.min(1.5, params.pulse + voice.energy * 0.65 + voice.speaking * 0.14 + voice.thinking * 0.08 + voice.typing * 0.12);
   U.uChaos.value = Math.min(1.2, params.chaos + voice.speaking * 0.10 + voice.listening * 0.06 + voice.thinking * 0.08 + voice.typing * 0.16);
-  bloom.strength = params.glow + voice.energy * 0.32 + voice.audio.x * 0.35 + voice.onset * 0.12 + voice.thinking * 0.05 + voice.typing * 0.18;
+  bloom.strength = params.glow + voice.energy * 0.28 + voice.audio.x * 0.30 + voice.onset * 0.10 + voice.thinking * 0.05 + voice.typing * 0.16;
 
   gradePass.uniforms.uAberr.value = 0.0016 + params.chaos * 0.0042 + voice.energy * 0.0018;
 

@@ -164,6 +164,7 @@ Object.assign(translations.en, {
 
   Object.assign(translations.en, {
     hero_role: 'Frontend & AI Developer',
+    fluct_live: 'Interactive AI', fluct_talk: 'Talk to Fluctlight', fluct_full: 'Full experience ↗',
     hero_summary: 'Almaty-based developer with a Meta Front-End Developer certificate. I build React interfaces, AI conversations and Telegram automation.',
     hero_projects: 'Explore projects', hero_cv: 'View CV', hero_contact: 'Contact me',
     hero_evidence: 'Selected work', hero_evidence_aria: 'Selected project evidence', hero_evidence_foot: 'Open a project or its source code',
@@ -197,6 +198,7 @@ Object.assign(translations.en, {
   });
   Object.assign(translations.ru, {
     hero_role: 'Frontend- и AI-разработчик',
+    fluct_live: 'Интерактивный ИИ', fluct_talk: 'Поговорить с Fluctlight', fluct_full: 'Полная версия ↗',
     hero_summary: 'Разработчик из Алматы с сертификатом Meta Front-End Developer. Создаю интерфейсы на React, AI-диалоги и автоматизацию в Telegram.',
     hero_projects: 'Смотреть проекты', hero_cv: 'Открыть резюме', hero_contact: 'Связаться',
     hero_evidence: 'Избранные работы', hero_evidence_aria: 'Избранные проекты', hero_evidence_foot: 'Откройте проект или исходный код',

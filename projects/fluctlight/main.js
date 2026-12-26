@@ -12,22 +12,31 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
  * ------------------------------------------------------------------ */
 
 const canvas = document.getElementById('stage');
+const embedded = canvas.hasAttribute('data-embedded');
+const viewport = embedded ? canvas.parentElement : null;
+function sceneSize() {
+  return embedded
+    ? { width: Math.max(1, viewport.clientWidth), height: Math.max(1, viewport.clientHeight) }
+    : { width: window.innerWidth, height: window.innerHeight };
+}
+const initialSize = sceneSize();
 const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
 if (!gl) {
-  document.getElementById('noWebgl').hidden = false;
+  const fallback = document.getElementById('noWebgl');
+  if (fallback) fallback.hidden = false;
   canvas.style.display = 'none';
   throw new Error('WebGL unavailable');
 }
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SMALL = Math.min(window.innerWidth, window.innerHeight) < 720;
+const SMALL = embedded || Math.min(initialSize.width, initialSize.height) < 720;
 let motionEnabled = !REDUCED;
 
 const COUNTS = {
-  shell: SMALL ? 7200 : 11000,
-  filaments: SMALL ? 340 : 480,
-  segments: SMALL ? 52 : 66,
-  sparks: SMALL ? 950 : 1500,
+  shell: embedded ? 8000 : SMALL ? 7200 : 11000,
+  filaments: embedded ? 340 : SMALL ? 340 : 480,
+  segments: embedded ? 52 : SMALL ? 52 : 66,
+  sparks: embedded ? 650 : SMALL ? 950 : 1500,
 };
 
 /* ------------------------------ noise (CPU) ----------------------- */
@@ -110,14 +119,14 @@ float snoise(vec3 v){
 /* ------------------------------ core setup ------------------------ */
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !SMALL, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, embedded ? 1.5 : 2));
+renderer.setSize(initialSize.width, initialSize.height);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.setClearColor(0x04050b, 1);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(38, initialSize.width / initialSize.height, 0.1, 200);
 camera.position.set(0, 0.32, 7.5);
 
 const controls = new OrbitControls(camera, canvas);
@@ -130,6 +139,10 @@ controls.minDistance = 2.6;
 controls.maxDistance = 22;
 controls.autoRotate = motionEnabled;
 controls.autoRotateSpeed = 0.42;
+if (embedded) {
+  controls.enableZoom = false;
+  canvas.style.touchAction = 'pan-y';
+}
 
 const params = { chaos: 0.55, glow: 1.08, density: 0.85, pulse: 0.6 };
 
@@ -345,7 +358,7 @@ function buildFilaments() {
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         float live = smoothstep(uDensity + 0.04, uDensity - 0.04, aId);
         float flick = 0.42 + 0.58 * pow(abs(sin(uTime*(0.8 + uChaos*2.2) + aSeed*53.0)), 1.6);
-        vA = aFade * flick * live * (0.13 + uChaos * 0.26);
+        vA = aFade * flick * live * (0.13 + uChaos * 0.26) * ${embedded ? '1.3' : '1.0'};
         vColor = aColor * (0.6 + uChaos * 0.75);
         gl_Position = projectionMatrix * mv;
       }`,
@@ -538,7 +551,7 @@ const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 
 const bloom = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  new THREE.Vector2(initialSize.width, initialSize.height),
   params.glow, 0.42, 0.42
 );
 composer.addPass(bloom);
@@ -586,17 +599,18 @@ canvas.addEventListener('dblclick', () => {
 const clock = new THREE.Clock();
 let animationFrame = null;
 let sceneTime = 0;
+let isInView = true;
 
 let fitDistance = 7.5;
 function computeFit() {
-  const R = 3; // radius that must stay inside the frame
+  const R = embedded ? 2.25 : 3;
   const vFov = THREE.MathUtils.degToRad(camera.fov);
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
   return R / Math.tan(Math.min(vFov, hFov) / 2);
 }
 
 function onResize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  const { width: w, height: h } = sceneSize();
   const prevFit = fitDistance;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -609,7 +623,7 @@ function onResize() {
   controls.minDistance = fitDistance * 0.34;
   controls.maxDistance = fitDistance * 2.8;
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, embedded ? 1.5 : 2));
   renderer.setSize(w, h);
   composer.setSize(w, h);
   bloom.setSize(w, h);
@@ -618,6 +632,9 @@ function onResize() {
   if (!motionEnabled) renderStatic();
 }
 window.addEventListener('resize', onResize);
+if (embedded && 'ResizeObserver' in window) {
+  new ResizeObserver(onResize).observe(viewport);
+}
 
 function renderStatic() {
   if (document.hidden || motionEnabled) return;
@@ -626,7 +643,7 @@ function renderStatic() {
 }
 
 function animate() {
-  if (document.hidden || !motionEnabled) {
+  if (document.hidden || !motionEnabled || !isInView) {
     animationFrame = null;
     return;
   }
@@ -695,7 +712,7 @@ document.addEventListener('visibilitychange', () => {
     animationFrame = null;
     return;
   }
-  if (animationFrame === null) {
+  if (animationFrame === null && isInView) {
     if (motionEnabled) {
       clock.start();
       animationFrame = requestAnimationFrame(animate);
@@ -705,8 +722,25 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+if (embedded && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    isInView = entry.isIntersecting;
+    document.body.classList.toggle('fluctlight-in-view', isInView);
+    if (!isInView && animationFrame !== null) {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    } else if (isInView && !document.hidden && animationFrame === null) {
+      if (motionEnabled) {
+        clock.start();
+        animationFrame = requestAnimationFrame(animate);
+      } else renderStatic();
+    }
+  }, { rootMargin: '80px' }).observe(viewport);
+}
+
 onResize();
 camera.position.set(0, fitDistance * 0.042, fitDistance);
 controls.autoRotate = motionEnabled;
 if (!document.hidden && motionEnabled) animationFrame = requestAnimationFrame(animate);
 else renderStatic();
+if (embedded) viewport.classList.add('is-ready');

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="hiring.css">
+<link rel="stylesheet" href="fluctlight-hero.css">
 <link rel="stylesheet" href="ai-assistant.css">
 <noscript><style>.reveal,.reveal-stagger > *{opacity:1!important;transform:none!important}</style></noscript>
 <link rel="icon" href="ghibli-photo.png" type="image/png">
@@ -72,19 +73,24 @@
       </div>
     </div>
 
-    <aside class="editor-window evidence-panel" aria-label="Selected project evidence" data-i18n-aria-label="hero_evidence_aria">
-      <div class="evidence-heading"><span class="traffic" aria-hidden="true"><span></span><span></span><span></span></span><span data-i18n="hero_evidence">Selected work</span></div>
-      <a class="evidence-entry" href="projects/fluctlight/">
-        <span class="evidence-number">01</span><span><strong>Fluctlight</strong><small>Three.js · AI chat · Voice</small></span><span aria-hidden="true">↗</span>
-      </a>
-      <a class="evidence-entry" href="projects/slyshno/">
-        <span class="evidence-number">02</span><span><strong>Слышно</strong><small>Next.js · TypeScript · Supabase</small></span><span aria-hidden="true">↗</span>
-      </a>
-      <a class="evidence-entry" href="projects/budget-manager/">
-        <span class="evidence-number">03</span><span><strong data-i18n="budget_title">Budget Manager</strong><small>React · Vite · i18n</small></span><span aria-hidden="true">↗</span>
-      </a>
-      <p class="evidence-foot" data-i18n="hero_evidence_foot">Open a browser demo</p>
-    </aside>
+    <section class="fluctlight-hero" aria-label="Fluctlight">
+      <div class="fluctlight-hero__heading">
+        <span class="fluctlight-hero__signal" aria-hidden="true"></span>
+        <strong>Fluctlight</strong>
+        <span data-i18n="fluct_live">Interactive AI</span>
+      </div>
+      <div class="fluctlight-stage">
+        <img class="fluctlight-fallback" src="assets/fluctlight-fallback.svg" alt="" aria-hidden="true">
+        <canvas id="stage" data-embedded aria-label="Fluctlight 3D" role="img"></canvas>
+      </div>
+      <div class="fluctlight-hero__actions">
+        <button type="button" class="fluctlight-talk" data-fluctlight-chat>
+          <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+          <span data-i18n="fluct_talk">Talk to Fluctlight</span>
+        </button>
+        <a href="projects/fluctlight/" data-i18n="fluct_full">Full experience ↗</a>
+      </div>
+    </section>
   </div>
 </section>
 
@@ -384,5 +390,9 @@
 <script src="assets/gsap/ScrollTrigger.min.js"></script>
 <script src="script.js"></script>
 <script src="ai-assistant.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
+</script>
+<script type="module" src="projects/fluctlight/main.js"></script>
 </body>
 </html>

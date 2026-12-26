@@ -16,7 +16,9 @@
     const voice = activeVoice;
     activeVoice = null;
     voice.controller.abort();
+    clearInterval(voice.pulseTimer);
     try { voice.source?.stop(); } catch { /* already ended */ }
+    window.Fluctlight?.setSpeaking(false);
     voice.button.textContent = voice.label;
     voice.button.setAttribute('aria-pressed', 'false');
   }
@@ -58,6 +60,9 @@
           source.connect(voiceContext.destination);
           source.onended = resolve;
           source.start();
+          window.Fluctlight?.setSpeaking(true);
+          clearInterval(voice.pulseTimer);
+          voice.pulseTimer = setInterval(() => window.Fluctlight?.pulse(0.12), 240);
         });
       }
     } catch (error) {
@@ -292,6 +297,7 @@
     renderWelcome();
     wireEvents();
     wireEditorTabs();
+    document.querySelector('[data-fluctlight-chat]')?.addEventListener('click', () => window.openAyanAI());
     startLauncherTyping();
     document.addEventListener('portfolio:language-changed', () => {
       state.lang = getLang();
@@ -488,6 +494,7 @@
     };
 
     appendTypingIndicator();
+    window.Fluctlight?.setThinking(true);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
@@ -518,6 +525,7 @@
       appendAssistantBubble(error.name === 'AbortError' ? t.timeout : t.error, false);
     } finally {
       clearTimeout(timeoutId);
+      window.Fluctlight?.setThinking(false);
     }
   }
 

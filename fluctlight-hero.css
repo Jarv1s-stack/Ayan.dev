@@ -44,23 +44,53 @@
 .fluctlight-talk:hover{ background:#20433f; }
 .fluctlight-hero__actions a{ color:#a9bdc9; font-size:.8rem; text-decoration:underline; text-underline-offset:3px; }
 .fluctlight-hero :focus-visible{ outline:2px solid #52e8d4; outline-offset:3px; }
-.fluctlight-chat-slot[hidden]{ display:none; }
-.fluctlight-chat-slot{ border-top:1px solid #263d49; background:var(--surface); }
-#ai-panel.ai-panel-hero{
-  position:relative; inset:auto; z-index:auto; width:100%; height:300px; min-height:0;
+#fluctlight-dialog{
+  width:min(940px, calc(100vw - 48px)); height:min(570px, calc(100dvh - 48px));
+  max-width:none; max-height:none; padding:0; margin:auto; overflow:hidden;
+  color:var(--text); background:var(--surface); border:1px solid #304653; border-radius:20px;
+  box-shadow:0 28px 90px rgba(0,0,0,.55);
+}
+#fluctlight-dialog[open]{ display:flex; flex-direction:column; animation:fluctlight-dialog-in .2s ease-out; }
+html:has(#fluctlight-dialog[open]){ overflow:hidden; }
+#fluctlight-dialog::backdrop{ background:rgba(4,8,15,.72); backdrop-filter:blur(5px); }
+@keyframes fluctlight-dialog-in{
+  from{ transform:translateY(4px) scale(.995); }
+  to{ transform:none; }
+}
+.fluctlight-dialog__header{
+  display:flex; align-items:center; justify-content:space-between; flex:none;
+  padding:12px 16px 12px 20px; border-bottom:1px solid #263d49; background:#101821;
+}
+.fluctlight-dialog__identity{ display:flex; align-items:center; gap:10px; font-family:var(--font-mono); }
+#fluctlight-dialog-close{
+  display:grid; place-items:center; width:36px; height:36px; border:1px solid #30424e;
+  border-radius:10px; color:var(--text-muted); background:transparent; cursor:pointer;
+}
+#fluctlight-dialog-close:hover{ color:var(--text); background:var(--surface-2); }
+.fluctlight-dialog__body{ flex:1; min-height:0; display:grid; grid-template-columns:1.08fr .92fr; }
+#fluctlight-dialog-stage,#fluctlight-dialog-chat{ min-width:0; min-height:0; }
+#fluctlight-dialog-stage .fluctlight-stage{ width:100%; height:100%; }
+#fluctlight-dialog-chat{ border-left:1px solid #263d49; }
+#fluctlight-dialog #ai-panel.ai-panel-hero{
+  position:relative; inset:auto; z-index:auto; width:100%; height:100%; min-height:0;
   border:0; border-radius:0; box-shadow:none; opacity:1; transform:none; pointer-events:auto;
 }
-#ai-panel.ai-panel-hero .ai-header{ padding:10px 16px; }
+#fluctlight-dialog #ai-panel.ai-panel-hero .ai-header{ display:none; }
 #ai-panel.ai-panel-hero .ai-messages{ padding:12px 16px; }
 #ai-panel.ai-panel-hero .ai-input-row{ padding:10px 14px; }
-.welcome:has(.fluctlight-hero.is-chat-open) .wrap{ align-items:start; }
-@media(min-width:621px){
-  .welcome:has(.fluctlight-hero.is-chat-open) .hero-copy{
-    position:sticky; top:calc(var(--header-h) + 24px); margin-top:clamp(24px, 7vh, 90px);
-  }
+@media(prefers-reduced-motion:reduce){
+  #fluctlight-dialog[open]{ animation:none; }
 }
 #ai-launcher.is-hidden{ visibility:hidden; }
 @media(max-width:620px){
+  #fluctlight-dialog{
+    position:fixed; inset:var(--fluct-vv-top, 0px) 0 auto; margin:0;
+    width:100%; height:var(--fluct-vv-height, 100dvh); max-height:100dvh; border:0; border-radius:0;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .fluctlight-dialog__header{ padding-top:max(10px, env(safe-area-inset-top)); padding-bottom:10px; }
+  .fluctlight-dialog__body{ grid-template-columns:1fr; grid-template-rows:minmax(0, 40%) minmax(0, 1fr); }
+  #fluctlight-dialog-chat{ border-left:0; border-top:1px solid #263d49; }
   .fluctlight-in-view #ai-launcher{ visibility:hidden; }
   .welcome .wrap{ display:flex; flex-direction:column; align-items:stretch; }
   .welcome .hero-copy{ display:contents; }
@@ -75,6 +105,5 @@
   .welcome .hero-copy h2,.welcome .hero-copy p.hello{ margin-bottom:12px; }
   .welcome .hero-copy .avail,.welcome .hero-copy h1{ margin-bottom:0; }
   .fluctlight-stage{ height:clamp(235px, 68vw, 340px); }
-  #ai-panel.ai-panel-hero{ height:265px; }
   .fluctlight-hero__heading,.fluctlight-hero__actions{ padding:13px 15px; }
 }

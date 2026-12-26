@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 <title>Ayan Abdimutalip — Frontend & AI Developer</title>
 <meta name="description" content="Portfolio of Ayan Abdimutalip — Frontend & ChatBot/AI developer based in Almaty, Kazakhstan.">
 <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
@@ -85,13 +85,12 @@
         <div class="fluctlight-hud" aria-hidden="true"><span>FL / 01</span><span>CORE SIGNAL</span></div>
       </div>
       <div class="fluctlight-hero__actions">
-        <button type="button" class="fluctlight-talk" data-fluctlight-chat aria-expanded="false" aria-controls="ai-hero-slot">
+        <button type="button" class="fluctlight-talk" data-fluctlight-chat aria-haspopup="dialog" aria-expanded="false" aria-controls="fluctlight-dialog">
           <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
           <span data-i18n="fluct_talk">Talk to Fluctlight</span>
         </button>
         <a href="projects/fluctlight/" data-i18n="fluct_full">Full experience ↗</a>
       </div>
-      <div id="ai-hero-slot" class="fluctlight-chat-slot" hidden></div>
     </section>
   </div>
 </section>
@@ -387,6 +386,17 @@
 </div>
 
 <div id="toast-stack"></div>
+
+<dialog id="fluctlight-dialog" aria-labelledby="fluctlight-dialog-title">
+  <div class="fluctlight-dialog__header">
+    <div class="fluctlight-dialog__identity"><span class="fluctlight-hero__signal" aria-hidden="true"></span><strong id="fluctlight-dialog-title">Fluctlight</strong></div>
+    <button type="button" id="fluctlight-dialog-close" aria-label="Close conversation" autofocus><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  </div>
+  <div class="fluctlight-dialog__body">
+    <div id="fluctlight-dialog-stage"></div>
+    <div id="fluctlight-dialog-chat"></div>
+  </div>
+</dialog>
 
 <script src="assets/gsap/gsap.min.js"></script>
 <script src="assets/gsap/ScrollTrigger.min.js"></script>

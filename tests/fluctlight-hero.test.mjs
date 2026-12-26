@@ -24,13 +24,23 @@ test('the scene supports embedded sizing and the assistant controls its activity
   assert.match(assistant, /setSpeaking\(true\)/);
 });
 
-test('the hero docks the shared chat below the scene', async () => {
+test('the conversation dialog keeps the scene and chat in separate regions', async () => {
   const html = await read('index.html');
   const assistant = await read('ai-assistant.js');
   const css = await read('fluctlight-hero.css');
-  assert.match(html, /aria-controls="ai-hero-slot"/);
-  assert.match(html, /id="ai-hero-slot"[^>]*hidden/);
-  assert.match(assistant, /slot\.appendChild\(els\.panel\)/);
+  assert.match(html, /aria-controls="fluctlight-dialog"/);
+  assert.match(html, /<dialog id="fluctlight-dialog"/);
+  assert.match(assistant, /stageSlot\.appendChild\(stage\)/);
+  assert.match(assistant, /chatSlot\.appendChild\(els\.panel\)/);
+  assert.match(assistant, /stagePlaceholder\.replaceWith\(stage\)/);
   assert.match(assistant, /trigger\.setAttribute\('aria-expanded', 'true'\)/);
-  assert.match(css, /#ai-panel\.ai-panel-hero\s*\{\s*position:relative/);
+  assert.match(css, /height:min\(570px, calc\(100dvh - 48px\)\)/);
+  assert.match(css, /height:100dvh/);
+});
+
+test('particle motion is independent of the scene scale', async () => {
+  const scene = await read('projects/fluctlight/main.js');
+  assert.match(scene, /fract\(aSeed\*37\.71\)/);
+  assert.match(scene, /uTime\*speed \+ phase/);
+  assert.doesNotMatch(scene, /group\.scale\.setScalar/);
 });

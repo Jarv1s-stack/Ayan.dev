@@ -368,12 +368,26 @@
     }
   }
 
+  let stagePlaceholder = null;
+
+  function fitHeroDialog() {
+    const dialog = document.getElementById('fluctlight-dialog');
+    if (!dialog?.open || !window.visualViewport || !window.matchMedia('(max-width: 620px)').matches) return;
+    dialog.style.setProperty('--fluct-vv-height', `${window.visualViewport.height}px`);
+    dialog.style.setProperty('--fluct-vv-top', `${window.visualViewport.offsetTop}px`);
+  }
+
   function openHeroChat() {
-    const slot = document.getElementById('ai-hero-slot');
+    const dialog = document.getElementById('fluctlight-dialog');
+    const stage = document.querySelector('.fluctlight-hero .fluctlight-stage');
+    const stageSlot = document.getElementById('fluctlight-dialog-stage');
+    const chatSlot = document.getElementById('fluctlight-dialog-chat');
     const trigger = document.querySelector('[data-fluctlight-chat]');
-    if (!slot || !trigger) { ensureFloating(); openPanel(); return; }
-    slot.hidden = false;
-    slot.appendChild(els.panel);
+    if (!dialog || !stage || !stageSlot || !chatSlot || !trigger) { ensureFloating(); openPanel(); return; }
+    stagePlaceholder = document.createComment('Fluctlight stage');
+    stage.before(stagePlaceholder);
+    stageSlot.appendChild(stage);
+    chatSlot.appendChild(els.panel);
     els.panel.classList.remove('open', 'ai-panel-embedded');
     els.panel.classList.add('ai-panel-hero');
     els.panel.inert = false;
@@ -387,7 +401,10 @@
     state.open = true;
     state.everOpened = true;
     stopLauncherTyping();
-    els.input.focus({ preventScroll: true });
+    dialog.querySelector('#fluctlight-dialog-close').setAttribute('aria-label', UI_TEXT[state.lang].close);
+    dialog.showModal();
+    fitHeroDialog();
+    if (window.matchMedia('(pointer: fine)').matches) els.input.focus({ preventScroll: true });
     scrollToBottom();
   }
 
@@ -437,7 +454,6 @@
      corner pill and the command palette both call this. */
   window.openAyanAI = function () {
     if (state.mode === 'hero' && state.open) {
-      els.panel.scrollIntoView({ behavior: reduceMotionLocal ? 'auto' : 'smooth', block: 'nearest' });
       els.input.focus({ preventScroll: true });
       return;
     }
@@ -605,12 +621,17 @@
     stopVoice();
     if (state.mode === 'hero') {
       const trigger = document.querySelector('[data-fluctlight-chat]');
-      const slot = document.getElementById('ai-hero-slot');
-      if (slot) slot.hidden = true;
+      const dialog = document.getElementById('fluctlight-dialog');
+      const stage = document.querySelector('#fluctlight-dialog-stage .fluctlight-stage');
+      state.open = false;
+      if (stage && stagePlaceholder?.parentNode) stagePlaceholder.replaceWith(stage);
+      stagePlaceholder = null;
+      if (dialog?.open) dialog.close();
+      dialog?.style.removeProperty('--fluct-vv-height');
+      dialog?.style.removeProperty('--fluct-vv-top');
       trigger?.setAttribute('aria-expanded', 'false');
       trigger?.closest('.fluctlight-hero')?.classList.remove('is-chat-open');
       ensureFloating();
-      state.open = false;
       els.panel.classList.remove('open');
       els.panel.setAttribute('aria-hidden', 'true');
       els.panel.inert = true;
@@ -632,6 +653,22 @@
   }
 
   function wireEvents() {
+    const dialog = document.getElementById('fluctlight-dialog');
+    window.visualViewport?.addEventListener('resize', fitHeroDialog);
+    window.visualViewport?.addEventListener('scroll', fitHeroDialog);
+    document.getElementById('fluctlight-dialog-close')?.addEventListener('click', closePanel);
+    dialog?.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      if (state.mode === 'hero' && state.open) closePanel();
+    });
+    dialog?.addEventListener('close', () => {
+      if (state.mode === 'hero' && state.open) closePanel();
+    });
+    dialog?.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closePanel();
+    });
     els.launcher.addEventListener('click', () => (state.open ? closePanel() : openPanel()));
     els.close.addEventListener('click', () => {
       if (state.mode === 'embedded') {
@@ -650,7 +687,7 @@
       }
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && state.open) closePanel();
+      if (e.key === 'Escape' && state.open) { e.preventDefault(); closePanel(); }
     });
   }
 

@@ -137,7 +137,7 @@ controls.zoomSpeed = 0.6;
 controls.enablePan = false;
 controls.minDistance = 2.6;
 controls.maxDistance = 22;
-controls.autoRotate = motionEnabled;
+controls.autoRotate = false;
 controls.autoRotateSpeed = 0.42;
 if (embedded) {
   controls.enableZoom = false;
@@ -236,7 +236,7 @@ function buildShell() {
       uniform float uTime, uProj, uChaos;
       varying float vA;
       void main(){
-        vec3 p = position * (1.0 + 0.002*sin(uTime*0.7 + position.y*2.0));
+        vec3 p = position;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         vec3 nrm = normalize(mat3(modelViewMatrix) * normalize(position));
         vec3 vd = normalize(-mv.xyz);
@@ -262,7 +262,7 @@ group.add(shell);
 
 /* A turbulent, luminous membrane inside the regular outer lattice. */
 function buildPlasma() {
-  const count = embedded ? 3500 : SMALL ? 6500 : 12000;
+  const count = embedded ? 50000 : SMALL ? 60000 : 85000;
   const positions = new Float32Array(count * 3);
   const seeds = new Float32Array(count);
   const golden = Math.PI * (3 - Math.sqrt(5));
@@ -270,7 +270,7 @@ function buildPlasma() {
     const y = 1 - 2 * (i + 0.5) / count;
     const r = Math.sqrt(1 - y * y);
     const a = i * golden;
-    const radius = 1.28 + (Math.random() - 0.5) * 0.13;
+    const radius = 1.30 + (Math.random() - 0.5) * 0.075;
     positions[i * 3] = Math.cos(a) * r * radius;
     positions[i * 3 + 1] = y * radius;
     positions[i * 3 + 2] = Math.sin(a) * r * radius;
@@ -286,30 +286,45 @@ function buildPlasma() {
       attribute float aSeed;
       uniform float uTime, uProj, uChaos, uPulse;
       varying float vAlpha;
+      varying float vAngle;
       varying vec3 vColor;
       void main() {
         vec3 p = position;
-        float twist = 0.13 * sin(uTime*0.32 + p.y*3.0);
+        vec3 normal = normalize(p);
+        float phase = aSeed * 6.2831853;
+        float speed = 0.45 + fract(aSeed*37.71)*0.85;
+        vec3 axis = normalize(cross(normal, vec3(0.17, 1.0, 0.23)));
+        vec3 crossAxis = normalize(cross(normal, axis));
+        p += axis * (0.042*sin(uTime*speed + phase + normal.y*7.0));
+        p += crossAxis * (0.026*cos(uTime*speed*1.3 + phase*2.0));
+        p += normal * (0.009*sin(uTime*speed*1.7 + phase*3.0));
+        float twist = 2.5*normal.y + 0.24 * sin(uTime*0.32 + normal.y*3.0);
         mat2 turn = mat2(cos(twist), -sin(twist), sin(twist), cos(twist));
-        p.xz = turn * p.xz;
-        vec3 q = p*3.1 + vec3(uTime*0.12, -uTime*0.09, uTime*0.07);
+        vec3 q = position;
+        q.xz = turn * q.xz;
+        q *= 8.8;
+        q += vec3(uTime*0.055, -uTime*0.035, uTime*0.04);
         float broad = snoise(q);
-        float fine = snoise(q*2.65 + vec3(9.1, 2.7, -5.4) + uTime*0.04);
-        float ridge = 1.0 - smoothstep(0.025, 0.29, abs(broad + fine*0.34));
-        float ripple = snoise(p*5.2 + vec3(0.0, uTime*0.11, 0.0));
-        p += normalize(p) * (0.075*ripple + 0.018*sin(uTime*1.5 + aSeed*21.0));
+        float fine = snoise(q*2.7 + vec3(9.1, 2.7, -5.4));
+        float ridge = 1.0 - smoothstep(0.025, 0.31, abs(broad + fine*0.34));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        vec3 viewTangent = mat3(modelViewMatrix) * (axis + crossAxis*0.25);
+        vAngle = atan(viewTangent.y, viewTangent.x) + (aSeed-0.5)*0.6;
         float flick = 0.72 + 0.28*sin(uTime*2.0 + aSeed*53.0);
-        vAlpha = (0.025 + ridge*0.68) * flick * (0.78 + uChaos*0.26 + uPulse*0.08);
-        vColor = mix(vec3(0.015, 0.32, 0.44), vec3(0.035, 0.92, 0.76), ridge);
-        gl_PointSize = max(1.0, (0.004 + ridge*0.0045) * uProj / -mv.z);
+        vAlpha = (0.018 + ridge*0.72) * flick * (0.78 + uChaos*0.26 + uPulse*0.08);
+        vColor = mix(vec3(0.015, 0.40, 0.46), vec3(0.055, 0.95, 0.76), ridge);
+        gl_PointSize = max(1.0, (0.013 + ridge*0.012) * uProj / -mv.z);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
       varying float vAlpha;
+      varying float vAngle;
       varying vec3 vColor;
       void main() {
-        float d = length(gl_PointCoord - 0.5) * 2.0;
+        vec2 uv = (gl_PointCoord - 0.5) * 2.0;
+        float c = cos(vAngle), s = sin(vAngle);
+        uv = mat2(c, -s, s, c) * uv;
+        float d = length(uv * vec2(0.82, 1.65));
         if (d > 1.0) discard;
         float glow = 1.0 - smoothstep(0.15, 1.0, d);
         gl_FragColor = vec4(vColor * 1.15, glow * vAlpha);
@@ -319,43 +334,6 @@ function buildPlasma() {
 }
 const plasma = buildPlasma();
 group.add(plasma);
-
-/* Flowing fine structure on the inner surface, sampled in object space. */
-const membrane = new THREE.Mesh(
-  new THREE.SphereGeometry(1.30, 112, 72),
-  new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { ...U },
-    vertexShader: SNOISE + `
-      uniform float uTime;
-      varying vec3 vP;
-      void main() {
-        vP = normalize(position);
-        float swell = snoise(vP*3.2 + vec3(0.0, uTime*0.10, 0.0))*0.060;
-        swell += snoise(vP*8.0 - vec3(uTime*0.08, 0.0, 0.0))*0.022;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position*(1.0+swell), 1.0);
-      }`,
-    fragmentShader: SNOISE + `
-      uniform float uTime, uChaos, uPulse;
-      varying vec3 vP;
-      void main() {
-        vec3 p = normalize(vP);
-        float spin = 2.5*p.y + 0.24*sin(p.y*3.0 + uTime*0.38);
-        p.xz = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * p.xz;
-        vec3 q = p*4.5 + vec3(uTime*0.085, -uTime*0.055, uTime*0.06);
-        vec3 warp = vec3(snoise(q), snoise(q+vec3(13.4, 2.8, 7.1)), snoise(q-vec3(5.2, 9.6, 3.7)));
-        vec3 flow = p*11.5 + warp*(1.8 + uChaos*0.8);
-        float n = snoise(flow + vec3(0.0, uTime*0.12, 0.0));
-        float detail = snoise(flow*2.7 + vec3(uTime*0.10));
-        float ridge = 1.0 - smoothstep(0.035, 0.30, abs(n + detail*0.35));
-        float grain = 0.48 + 0.52 * smoothstep(-0.45, 0.45, detail);
-        float light = ridge * grain;
-        vec3 color = mix(vec3(0.015, 0.28, 0.44), vec3(0.055, 0.88, 0.70), ridge);
-        gl_FragColor = vec4(color * (1.15 + uPulse*0.12), light * 0.92);
-      }`,
-  })
-);
-group.add(membrane);
 
 /* ------------------------------ memory filaments ------------------ */
 
@@ -795,7 +773,7 @@ function onResize() {
   controls.minDistance = fitDistance * 0.34;
   controls.maxDistance = fitDistance * 2.8;
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, embedded ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, embedded ? 1.25 : 2));
   renderer.setSize(w, h);
   composer.setSize(w, h);
   bloom.setSize(w, h);
@@ -840,15 +818,7 @@ function animate(timestamp) {
   voice.energy *= Math.pow(0.015, dt);
   voice.flash *= Math.pow(0.006, dt);
 
-  const activity = voice.typing + voice.speaking * 0.8 + voice.thinking * 0.35;
-  group.rotation.y += dt * (0.05 + voice.typing * 0.09) * (0.3 + params.chaos) * (1 + voice.speaking * 0.5);
-  // speaking adds a faster head-nod-like wobble; thinking a slow, searching drift
-  const wobbleAmp = 0.06 * (1 + voice.speaking * 0.7) + voice.thinking * 0.03 + voice.typing * 0.095;
-  const wobbleFreq = 0.13 + voice.speaking * 0.35 + voice.thinking * 0.05 + voice.typing * 0.52;
-  group.rotation.x = Math.sin(t * wobbleFreq) * wobbleAmp;
-  group.scale.setScalar(1 + Math.sin(t * (0.75 + activity * 2.4)) * (0.006 + activity * 0.018));
-  filaments.rotation.y -= dt * 0.035 * (0.4 + params.chaos);
-  plasma.rotation.y += dt * (0.035 + voice.speaking * 0.035);
+  // The frame stays fixed. Individual particles move in their vertex shaders.
   for (let i = 0; i < readouts.length; i++) {
     readouts[i].rotation.z += dt * (i % 2 ? -0.10 : 0.08) * (1 + voice.speaking * 0.6);
   }
@@ -921,7 +891,7 @@ if (embedded && 'IntersectionObserver' in window) {
 
 onResize();
 camera.position.set(0, fitDistance * 0.042, fitDistance);
-controls.autoRotate = motionEnabled;
+controls.autoRotate = false;
 if (!document.hidden && motionEnabled) animationFrame = requestAnimationFrame(animate);
 else renderStatic();
 if (embedded) viewport.classList.add('is-ready');

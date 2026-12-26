@@ -93,6 +93,13 @@
   color: var(--text); word-wrap: break-word; overflow-wrap: anywhere;
 }
 .ai-msg.assistant .ai-bubble{ background: var(--surface-2); border: 1px solid var(--border); border-top-left-radius: 4px; }
+.ai-read-aloud{
+  display:block; margin-top:8px; padding:4px 8px; border:1px solid var(--border);
+  border-radius:6px; background:transparent; color:var(--text-muted); cursor:pointer;
+  font:inherit; font-size:.75rem;
+}
+.ai-read-aloud:hover, .ai-read-aloud[aria-pressed="true"]{ color:var(--accent); border-color:var(--accent); }
+.ai-read-aloud:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .ai-msg.user .ai-bubble{ background: color-mix(in srgb, var(--accent) 16%, var(--surface-2)); border: 1px solid var(--border); border-top-right-radius: 4px; }
 
 .ai-bubble p{ margin: 0 0 8px; }

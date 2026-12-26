@@ -5,6 +5,76 @@
 
   /* ===================== config ===================== */
   const CONFIG = { maxHistoryMessages: 16 };
+  const apiUrl = (route) => location.hostname === 'jarv1s-stack.github.io'
+    ? `https://ayan-dev-projects.vercel.app/api/${route}`
+    : `/api/${route}`;
+  let voiceContext;
+  let activeVoice;
+
+  function stopVoice() {
+    if (!activeVoice) return;
+    const voice = activeVoice;
+    activeVoice = null;
+    voice.controller.abort();
+    try { voice.source?.stop(); } catch { /* already ended */ }
+    voice.button.textContent = voice.label;
+    voice.button.setAttribute('aria-pressed', 'false');
+  }
+
+  async function speakReply(text, button) {
+    if (activeVoice?.button === button) { stopVoice(); return; }
+    stopVoice();
+    const label = state.lang === 'ru' ? 'Озвучить' : 'Read aloud';
+    const voice = { button, label, controller: new AbortController(), source: null };
+    activeVoice = voice;
+    button.textContent = state.lang === 'ru' ? 'Остановить' : 'Stop';
+    button.setAttribute('aria-pressed', 'true');
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) throw new Error('audio_unavailable');
+      voiceContext ||= new Context();
+      await voiceContext.resume();
+      const words = text.replace(/\s+/g, ' ').trim().split(' ');
+      const chunks = [];
+      let chunk = '';
+      for (const word of words) {
+        if (chunk && (chunk + ' ' + word).length > 350) { chunks.push(chunk); chunk = ''; }
+        chunk += (chunk ? ' ' : '') + word.slice(0, 1000);
+      }
+      if (chunk) chunks.push(chunk);
+      for (const part of chunks) {
+        if (activeVoice !== voice) return;
+        const response = await fetch(apiUrl('tts'), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: part }), signal: voice.controller.signal,
+        });
+        if (!response.ok) throw new Error('voice_unavailable');
+        const audio = await voiceContext.decodeAudioData(await response.arrayBuffer());
+        if (activeVoice !== voice) return;
+        await new Promise((resolve) => {
+          const source = voiceContext.createBufferSource();
+          voice.source = source;
+          source.buffer = audio;
+          source.connect(voiceContext.destination);
+          source.onended = resolve;
+          source.start();
+        });
+      }
+    } catch (error) {
+      if (activeVoice === voice && error.name !== 'AbortError') {
+        button.textContent = state.lang === 'ru' ? 'Голос недоступен' : 'Voice unavailable';
+      }
+    } finally {
+      if (activeVoice === voice) {
+        const failed = button.textContent !== (state.lang === 'ru' ? 'Остановить' : 'Stop');
+        stopVoice();
+        if (failed) {
+          button.textContent = state.lang === 'ru' ? 'Голос недоступен' : 'Voice unavailable';
+          setTimeout(() => { if (activeVoice?.button !== button) button.textContent = label; }, 2500);
+        }
+      }
+    }
+  }
 
   const UI_TEXT = {
     en: {
@@ -321,6 +391,7 @@
     });
     otherTabs.forEach((tabEl) => {
       tabEl.addEventListener('click', () => {
+        stopVoice();
         editorWindow.classList.remove('ai-active');
         if (state.mode === 'embedded') ensureFloating(); // stays closed, just moves back to the corner
       });
@@ -413,10 +484,7 @@
     const t = UI_TEXT[state.lang];
     const history = state.messages.slice(-CONFIG.maxHistoryMessages);
     const payload = {
-      messages: [
-        { role: 'system', content: window.buildAyanSystemPrompt() },
-        ...history.map((message) => ({ role: message.role, content: message.content })),
-      ],
+      messages: history.map((message) => ({ role: message.role, content: message.content })),
     };
 
     appendTypingIndicator();
@@ -424,7 +492,7 @@
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     try {
-      const response = await fetch('/api/chat', {
+      const response = await fetch(apiUrl('chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -435,7 +503,15 @@
       const reply = result.reply.trim();
       if (!reply) throw new Error('Empty assistant reply');
       removeTypingIndicator();
-      appendAssistantBubble(reply, true);
+      const bubble = appendAssistantBubble(reply, true);
+      const spokenText = bubble.textContent;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ai-read-aloud';
+      button.textContent = state.lang === 'ru' ? 'Озвучить' : 'Read aloud';
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => speakReply(spokenText, button));
+      bubble.appendChild(button);
       state.messages.push({ role: 'assistant', content: reply });
     } catch (error) {
       removeTypingIndicator();
@@ -484,6 +560,7 @@
   }
 
   function closePanel() {
+    stopVoice();
     state.open = false;
     els.panel.classList.remove('open');
     els.launcher.classList.remove('open');

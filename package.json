@@ -1,0 +1,28 @@
+{
+  "name": "ayan-dev-portfolio",
+  "version": "1.0.0",
+  "description": "Portfolio site and project lab for Ayan Abdimutalip. Fluctlight is included in this repository at [`projects/fluctlight/`](projects/fluctlight/) as a first-party page, with its Three.js scene and chat code served from the portfolio itself.",
+  "main": "ai-assistant.js",
+  "directories": {
+    "lib": "lib",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jarv1s-stack/Ayan.dev.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Jarv1s-stack/Ayan.dev/issues"
+  },
+  "homepage": "https://github.com/Jarv1s-stack/Ayan.dev#readme",
+  "dependencies": {
+    "@vercel/oidc": "^6.0.8"
+  }
+}

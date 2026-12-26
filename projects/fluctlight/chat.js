@@ -10,6 +10,10 @@ const history = [];
 const MAX_HISTORY_MESSAGES = 16;
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_SPEECH_CHUNK = 360;
+const isGitHubPages = location.hostname === 'jarv1s-stack.github.io';
+const chatEndpoint = isGitHubPages
+  ? 'https://ayan-dev-projects.vercel.app/api/chat'
+  : new URL('../../api/chat', location.href);
 let busy = false;
 let speechToken = 0;
 let audioContext = null;
@@ -88,10 +92,10 @@ function nextSpeechBoundary(text, force = false) {
 function queueSpeech(text, token) {
   const clean = text.trim();
   if (!clean || token !== speechToken) return;
-  const slot = { text, promise: requestFishAudio(clean, token) };
+  const slot = { text, promise: isGitHubPages ? null : requestFishAudio(clean, token) };
   speechQueue.push(slot);
   notifyQueue();
-  slot.promise.catch(() => {});
+  slot.promise?.catch(() => {});
 }
 
 async function requestFishAudio(text, token) {
@@ -333,6 +337,10 @@ async function playSpeechQueue(token) {
     }
     const slot = speechQueue[queueCursor++];
     try {
+      if (!slot.promise) {
+        await playBrowserSpeech(slot.text, token);
+        continue;
+      }
       const item = await slot.promise;
       if (token !== speechToken) return;
       await playFishAudio(item, slot.text, token);
@@ -345,7 +353,7 @@ async function playSpeechQueue(token) {
 }
 
 async function readAssistantStream(messages, token) {
-  const response = await fetch(new URL('../../api/chat', location.href), {
+  const response = await fetch(chatEndpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ messages, stream: true }),

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
-import { handleChat as handleCloneChat, handleTts as handleCloneTts } from '../lib/assistant.mjs';
+import { handleTts as handleCloneTts } from '../lib/assistant.mjs';
+import { handleChat as handleGatewayChat } from '../lib/gateway-chat.mjs';
 
 const requestsByAddress = globalThis.__ayanApiRequests || (globalThis.__ayanApiRequests = new Map());
 
@@ -194,14 +195,14 @@ async function handleContact(request) {
 
 export default {
   async fetch(request) {
-    if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
     const route = new URL(request.url).searchParams.get('route');
+    if (route === 'chat') return handleGatewayChat(request);
+    if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
     if (route === 'telegram') return handleTelegram(request);
     if (route === 'telegram-setup') return handleTelegramSetup(request);
     if (!isSameOrigin(request)) return json({ error: 'origin_not_allowed' }, 403);
     const address = requestAddress(request);
 
-    if (route === 'chat') return handleCloneChat(request);
     if (route === 'tts') return handleCloneTts(request);
     if (route === 'contact') {
       if (!allowRequest(address, 4, 10 * 60_000)) return json({ error: 'rate_limit' }, 429);

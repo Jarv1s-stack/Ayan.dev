@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Логин и Регистрация</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>Welcome back!</h2>
+            <p class="subtitle">Please login to your account.</p>
+
+            <form>
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email">
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password">
+                </div>
+
+                <div class="remember">
+                    <input type="checkbox" id="login-remember">
+                    <label for="login-remember">Remember me</label>
+                </div>
+
+                <button onclick="window.location.href=(`/index.html`)" type="submit" class="login-btn">Login</button>
+            </form>
+            <div class="link-div">
+                <p class="link">New User? <a href="./Register.html">Register</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

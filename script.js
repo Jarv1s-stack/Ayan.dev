@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
       about_stats: 'Projects complete', about_certs: 'Certificates earned', about_tools: 'Design tools',
       about_download_cv: 'Download CV', about_my_projects: 'My Projects',
       projects_eyebrow: 'Selected work', projects_title: 'Projects', projects_desc: 'A selection of things I have built — from AI systems and full-stack products to polished interfaces.',
-      project_search_label: 'Search projects', project_search_placeholder: 'Find a project, tool or technology…', project_filter_label: 'Project filters', project_filter_all: 'All', project_filter_web: 'Web', project_filter_ai: 'AI', project_filter_automation: 'Automation', project_saved_only: 'Saved', project_save: 'Save project', project_remove: 'Remove from saved', projects_showing: 'Showing', projects_of: 'of', projects_count_label: 'projects', projects_empty: 'Nothing matches these filters. Try a different search.', toast_project_saved: 'Project saved', toast_project_removed: 'Project removed from saved', project_open: 'Open project', project_source: 'View source', project_ayan_desc: 'A hand-built developer portfolio with a console-inspired interface, motion, certificates and a clear way to start a conversation.', project_indrive_desc: 'An AI-powered inDrive assistant for ride management, smart booking, route optimization and driver support.', project_game_desc: 'A game health monitoring platform with AI insights, player analytics and performance optimization.', project_jarvis_desc: 'A local, offline-first Windows assistant with voice control, file handling and automation through local AI models.', project_event_title: 'Event Platform', project_event_desc: 'A full-stack web application for creating and managing events end-to-end.', project_bots_title: 'Telegram bots', project_bots_desc: 'Useful Telegram bots, including a Kazakh-language ticket-summary bot with numbered inline actions.', project_landing_title: 'Landing pages', project_landing_desc: 'Custom animated landing pages built from scratch — no page-builder templates.',
+      project_search_label: 'Search projects', project_search_placeholder: 'Find a project, tool or technology…', project_filter_label: 'Project filters', project_filter_all: 'All', project_filter_web: 'Web', project_filter_ai: 'AI', project_filter_automation: 'Automation', project_saved_only: 'Saved', project_save: 'Save project', project_remove: 'Remove from saved', projects_showing: 'Showing', projects_of: 'of', projects_count_label: 'projects', projects_empty: 'Nothing matches these filters. Try a different search.', toast_project_saved: 'Project saved', toast_project_removed: 'Project removed from saved', project_open: 'Open demo', project_source: 'View source', project_ayan_desc: 'A hand-built developer portfolio with a console-inspired interface, motion, certificates and a clear way to start a conversation.', project_indrive_desc: 'A candidate selection interface with a dashboard, pipeline and shortlist.', project_game_desc: 'A game health monitoring platform with AI insights, player analytics and performance optimization.', project_jarvis_desc: 'A local, offline-first Windows assistant with voice control, file handling and automation through local AI models.', project_event_title: 'Event Platform', project_event_desc: 'A full-stack web application for creating and managing events end-to-end.', project_bots_title: 'Telegram bots', project_bots_desc: 'Useful Telegram bots, including a Kazakh-language ticket-summary bot with numbered inline actions.', project_landing_title: 'Landing pages', project_landing_desc: 'Custom animated landing pages built from scratch — no page-builder templates.',
       skills_eyebrow: 'Capabilities', skills_title: 'My Skills',
       skills_desc: 'I have expertise in various web technologies and design tools that help me build modern, polished web applications from concept to code.',
       skills_tab_dev: 'Development', skills_tab_design: 'Design Tools', skill_chatbot: 'ChatBot Development',
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
       about_stats: 'Завершено проектов', about_certs: 'Получено сертификатов', about_tools: 'Инструменты дизайна',
       about_download_cv: 'Скачать резюме', about_my_projects: 'Мои проекты',
       projects_eyebrow: 'Избранные работы', projects_title: 'Проекты', projects_desc: 'Подборка моих работ — от AI-систем и full-stack продуктов до продуманных интерфейсов.',
-      project_search_label: 'Поиск проектов', project_search_placeholder: 'Название, инструмент или технология…', project_filter_label: 'Фильтры проектов', project_filter_all: 'Все', project_filter_web: 'Веб', project_filter_ai: 'AI', project_filter_automation: 'Автоматизация', project_saved_only: 'Избранное', project_save: 'Сохранить проект', project_remove: 'Убрать из избранного', projects_showing: 'Показано', projects_of: 'из', projects_count_label: 'проектов', projects_empty: 'По этим фильтрам ничего не найдено. Попробуйте изменить запрос.', toast_project_saved: 'Проект сохранён', toast_project_removed: 'Проект убран из избранного', project_open: 'Открыть проект', project_source: 'Открыть исходник', project_ayan_desc: 'Авторское портфолио разработчика в стиле консоли: анимации, сертификаты и понятный путь к сотрудничеству.', project_indrive_desc: 'AI-помощник для inDrive: управление поездками, умное бронирование, оптимизация маршрутов и поддержка водителей.', project_game_desc: 'Платформа мониторинга здоровья игр с AI-инсайтами, аналитикой игроков и оптимизацией производительности.', project_jarvis_desc: 'Локальный офлайн-помощник для Windows с голосовым управлением, файлами и автоматизацией на локальных AI-моделях.', project_event_title: 'Event Platform', project_event_desc: 'Full-stack приложение для создания и управления мероприятиями от начала до конца.', project_bots_title: 'Telegram-боты', project_bots_desc: 'Полезные Telegram-боты, включая бота для сводки тикетов на казахском языке с кнопками действий.', project_landing_title: 'Landing pages', project_landing_desc: 'Кастомные анимированные лендинги, созданные с нуля — без шаблонов конструкторов.',
+      project_search_label: 'Поиск проектов', project_search_placeholder: 'Название, инструмент или технология…', project_filter_label: 'Фильтры проектов', project_filter_all: 'Все', project_filter_web: 'Веб', project_filter_ai: 'AI', project_filter_automation: 'Автоматизация', project_saved_only: 'Избранное', project_save: 'Сохранить проект', project_remove: 'Убрать из избранного', projects_showing: 'Показано', projects_of: 'из', projects_count_label: 'проектов', projects_empty: 'По этим фильтрам ничего не найдено. Попробуйте изменить запрос.', toast_project_saved: 'Проект сохранён', toast_project_removed: 'Проект убран из избранного', project_open: 'Открыть демо', project_source: 'Открыть исходник', project_ayan_desc: 'Авторское портфолио разработчика в стиле консоли: анимации, сертификаты и понятный путь к сотрудничеству.', project_indrive_desc: 'Интерфейс отбора кандидатов с дашбордом, этапами и коротким списком.', project_game_desc: 'Платформа мониторинга здоровья игр с AI-инсайтами, аналитикой игроков и оптимизацией производительности.', project_jarvis_desc: 'Локальный офлайн-помощник для Windows с голосовым управлением, файлами и автоматизацией на локальных AI-моделях.', project_event_title: 'Event Platform', project_event_desc: 'Full-stack приложение для создания и управления мероприятиями от начала до конца.', project_bots_title: 'Telegram-боты', project_bots_desc: 'Полезные Telegram-боты, включая бота для сводки тикетов на казахском языке с кнопками действий.', project_landing_title: 'Landing pages', project_landing_desc: 'Кастомные анимированные лендинги, созданные с нуля — без шаблонов конструкторов.',
       skills_eyebrow: 'Возможности', skills_title: 'Мои навыки',
       skills_desc: 'У меня есть опыт в различных веб-технологиях и инструментах дизайна, которые помогают создавать современные приложения от идеи до кода.',
       skills_tab_dev: 'Разработка', skills_tab_design: 'Дизайн', skill_chatbot: 'Разработка чат-ботов',
@@ -161,7 +161,88 @@ Object.assign(translations.en, {
     aria_toggle_menu: 'Открыть или закрыть навигацию', aria_primary_nav: 'Основная навигация', aria_back_top: 'Наверх', aria_skill_sets: 'Разделы навыков'
   });
 
-  let currentLang = safeGet('localStorage', 'lang') || 'en';
+
+  Object.assign(translations.en, {
+    hero_role: 'Frontend & AI Developer',
+    hero_summary: 'Almaty-based developer with a Meta Front-End Developer certificate. I build React interfaces, AI conversations and Telegram automation.',
+    hero_projects: 'Explore projects', hero_cv: 'View CV', hero_contact: 'Contact me',
+    hero_evidence: 'Selected work', hero_evidence_aria: 'Selected project evidence', hero_evidence_foot: 'Open a project or its source code',
+    budget_title: 'Budget Manager',
+    about_content: 'I build frontend interfaces and AI integrations, from responsive product screens to voice-enabled conversations and Telegram bots. My work includes React applications and a Next.js/TypeScript call-review prototype.',
+    about_stats: 'Portfolio entries', about_certs: 'Meta course certificates', about_professional: 'Meta professional certificate',
+    skills_title: 'Skills and evidence', skills_desc: 'Technologies and the projects where I used them.',
+    skill_react_proof: 'Budget Manager · components, forms and routing',
+    skill_next_proof: 'Слышно · typed records and API routes',
+    skill_js_proof: 'Steppe Atlas · filters and interactive itinerary',
+    skill_ai_proof: 'Fluctlight · 3D scene, chat and speech integration',
+    skill_git_proof: 'Issue Sorter · dry-run workflow and Python script',
+    skill_bot_proof: 'Pocket Ledger · expense commands and local storage',
+    skill_figma_proof: 'Interface planning and UI design', skill_illustrator_proof: 'Vector design and visual assets', skill_photoshop_proof: 'Image editing',
+    resume_eyebrow: 'Education', resume_title: 'Certificates and learning',
+    resume_desc: 'Meta coursework and professional certification. Project experience is documented in the selected work and CV.',
+    projects_desc: 'Explore project demos and source code. Personal prototypes are labeled where applicable.',
+    project_slyshno_desc: 'Call-review prototype with browser transcription, typed summaries and private Supabase storage.',
+    project_budget_desc: 'A React budgeting interface with budget and expense forms, routing and language selection.',
+    case_details: 'Implementation notes',
+    'case_fluctlight': 'Three.js scene with post-processing. The chat uses a server-side AI integration and speech output.',
+    'case_slyshno': 'Typed call records and API routes connect browser transcription to summary generation and private storage. Setup requires service credentials.',
+    'case_budget-manager': 'React components cover budget and expense forms, page navigation and language selection.',
+    'case_pocket-ledger': 'The browser demo exports categorized expenses to CSV. A separate Telegram bot source supports monthly totals in KZT.',
+    'case_steppe-atlas': 'Region and duration filters update the itinerary. Route data is illustrative.',
+    nav_consult: 'Collaboration', cmd_consult: 'Go to Collaboration', consult_title: 'Join your product team',
+    consult_desc: 'I’m interested in frontend and AI product teams in Almaty. Let’s discuss React interfaces, API integrations and the work your team needs next.',
+    consult_cta: 'Discuss a team role', consult_topics_aria: 'Areas of interest',
+    footer_role: 'Frontend & AI Developer',
+    pages_contact_note: 'On GitHub Pages, this opens your email app. Send the draft to contact me.'
+  });
+  Object.assign(translations.ru, {
+    hero_role: 'Frontend- и AI-разработчик',
+    hero_summary: 'Разработчик из Алматы с сертификатом Meta Front-End Developer. Создаю интерфейсы на React, AI-диалоги и автоматизацию в Telegram.',
+    hero_projects: 'Смотреть проекты', hero_cv: 'Открыть резюме', hero_contact: 'Связаться',
+    hero_evidence: 'Избранные работы', hero_evidence_aria: 'Избранные проекты', hero_evidence_foot: 'Откройте проект или исходный код',
+    budget_title: 'Budget Manager',
+    about_content: 'Создаю frontend-интерфейсы и AI-интеграции, от адаптивных экранов до голосовых диалогов и Telegram-ботов. Среди работ есть приложения на React и прототип для разбора звонков на Next.js и TypeScript.',
+    about_stats: 'Работы в портфолио', about_certs: 'Сертификаты курсов Meta', about_professional: 'Профессиональный сертификат Meta',
+    skills_title: 'Навыки и примеры', skills_desc: 'Технологии и проекты, в которых я их использовал.',
+    skill_react_proof: 'Budget Manager · компоненты, формы и маршрутизация',
+    skill_next_proof: 'Слышно · типизированные записи и API-маршруты',
+    skill_js_proof: 'Steppe Atlas · фильтры и интерактивный маршрут',
+    skill_ai_proof: 'Fluctlight · 3D-сцена, чат и озвучивание',
+    skill_git_proof: 'Issue Sorter · тестовый запуск workflow и Python-скрипт',
+    skill_bot_proof: 'Pocket Ledger · команды расходов и локальное хранение',
+    skill_figma_proof: 'Планирование и дизайн интерфейсов', skill_illustrator_proof: 'Векторная графика', skill_photoshop_proof: 'Обработка изображений',
+    resume_eyebrow: 'Образование', resume_title: 'Сертификаты и обучение',
+    resume_desc: 'Курсы и профессиональный сертификат Meta. Проектный опыт представлен в избранных работах и резюме.',
+    projects_desc: 'Демо и исходники проектов. Личные прототипы отмечены отдельно.',
+    project_slyshno_desc: 'Прототип разбора звонков с расшифровкой в браузере, типизированными сводками и закрытым хранилищем Supabase.',
+    project_budget_desc: 'Интерфейс учёта бюджета на React с формами расходов, маршрутизацией и выбором языка.',
+    case_details: 'Детали реализации',
+    'case_fluctlight': 'Сцена Three.js с постобработкой. Чат использует серверную AI-интеграцию и озвучивание.',
+    'case_slyshno': 'Типы записей и API-маршруты связывают расшифровку в браузере, создание сводки и закрытое хранилище. Для запуска нужны ключи сервисов.',
+    'case_budget-manager': 'Компоненты React реализуют формы бюджетов и расходов, навигацию и выбор языка.',
+    'case_pocket-ledger': 'Веб-демо экспортирует расходы по категориям в CSV. Отдельный исходник Telegram-бота поддерживает месячные итоги в KZT.',
+    'case_steppe-atlas': 'Фильтры региона и длительности обновляют маршрут. Данные маршрутов иллюстративные.',
+    nav_consult: 'Сотрудничество', cmd_consult: 'Перейти к сотрудничеству', consult_title: 'Работа в команде',
+    consult_desc: 'Меня интересуют команды frontend- и AI-продуктов в Алматы. Готов обсудить интерфейсы React, интеграции API и задачи вашей команды.',
+    consult_cta: 'Обсудить роль в команде', consult_topics_aria: 'Области интереса',
+    footer_role: 'Frontend- и AI-разработчик',
+    pages_contact_note: 'На GitHub Pages откроется почтовое приложение. Отправьте подготовленное письмо.'
+  });
+
+  Object.assign(translations.en, {
+    project_notes: 'Read project note', project_bot_open: 'Open Telegram bot',
+    hero_evidence_foot: 'Open a browser demo',
+    'project_employee-time-tracker_desc': 'A browser time tracker with task timers, team entries and date-based summaries.',
+    project_qaragull_desc: 'A Kazakh-language plant observation app with identification and a field journal.'
+  });
+  Object.assign(translations.ru, {
+    project_notes: 'Читать описание', project_bot_open: 'Открыть Telegram-бота',
+    hero_evidence_foot: 'Открыть браузерное демо',
+    'project_employee-time-tracker_desc': 'Браузерный учёт времени с таймером задач, записями команды и итогами по датам.',
+    project_qaragull_desc: 'Казахоязычное приложение для определения растений и ведения полевого журнала.'
+  });
+
+  let currentLang = ['en', 'ru'].includes(safeGet('localStorage', 'lang')) ? safeGet('localStorage', 'lang') : 'en';
   const langToggle = document.getElementById('lang-toggle');
   langToggle.value = currentLang;
 
@@ -217,99 +298,6 @@ Object.assign(translations.en, {
     updateThemeIcon(newTheme);
   }
   themeToggle.addEventListener('click', toggleTheme);
-
-  /* ===================== boot sequence ===================== */
-  (function initBoot() {
-    const bootScreen = document.getElementById('boot-screen');
-    if (!bootScreen) {
-      window.setTimeout(() => window.dispatchEvent(new Event('portfolio:boot-complete')), 0);
-      return;
-    }
-
-    const alreadyPlayed = safeGet('sessionStorage', 'bootPlayed') === '1';
-    if (alreadyPlayed || reduceMotion) {
-      safeSet('sessionStorage', 'bootPlayed', '1');
-      bootScreen.remove();
-      window.setTimeout(() => window.dispatchEvent(new Event('portfolio:boot-complete')), 0);
-      return;
-    }
-
-    document.body.style.overflow = 'hidden';
-    const t = translations[currentLang];
-    const titleEl = document.getElementById('boot-title-text');
-    const tasksEl = document.getElementById('boot-tasks');
-    const welcomeEl = document.getElementById('boot-welcome');
-    const skipEl = document.getElementById('boot-skip');
-    skipEl.textContent = t.boot_skip;
-
-    const tasks = [
-      { label: t.boot_task_projects, icon: 'fa-folder-tree' },
-      { label: t.boot_task_motion, icon: 'fa-wand-magic-sparkles' },
-      { label: t.boot_task_creativity, icon: 'fa-wand-magic-sparkles' }
-    ];
-    tasksEl.innerHTML = tasks.map(task =>
-      `<div class="boot-task">
-        <span class="boot-task-label"><i class="fa-solid ${task.icon}"></i>${task.label}</span>
-        <span class="boot-bar"><span class="boot-bar-fill"></span></span>
-        <span class="boot-pct">0%</span>
-      </div>`
-    ).join('');
-    const taskRows = tasksEl.querySelectorAll('.boot-task');
-
-    let skipped = false;
-    function onSkip() { skipped = true; }
-    document.addEventListener('keydown', onSkip, { once: true });
-    bootScreen.addEventListener('click', onSkip, { once: true });
-
-    function typeText(el, text, speed) {
-      return new Promise(resolve => {
-        let i = 0;
-        el.textContent = '';
-        (function step() {
-          if (skipped) { el.textContent = text; resolve(); return; }
-          i++;
-          el.textContent = text.slice(0, i);
-          if (i < text.length) setTimeout(step, speed);
-          else resolve();
-        })();
-      });
-    }
-
-    function animateTask(row, duration) {
-      return new Promise(resolve => {
-        row.classList.add('show');
-        const fill = row.querySelector('.boot-bar-fill');
-        const pctEl = row.querySelector('.boot-pct');
-        if (skipped) { fill.style.width = '100%'; pctEl.textContent = '100%'; resolve(); return; }
-        const start = performance.now();
-        fill.style.transitionDuration = duration + 'ms';
-        requestAnimationFrame(() => { fill.style.width = '100%'; });
-        (function tick(now) {
-          if (skipped) { fill.style.width = '100%'; pctEl.textContent = '100%'; resolve(); return; }
-          const p = Math.min(1, (now - start) / duration);
-          pctEl.textContent = Math.round(p * 100) + '%';
-          if (p < 1) requestAnimationFrame(tick); else resolve();
-        })(start);
-      });
-    }
-
-    async function runBoot() {
-      await typeText(titleEl, t.boot_title, 32);
-      for (const row of taskRows) {
-        await animateTask(row, 620 + Math.random() * 260);
-      }
-      welcomeEl.textContent = t.boot_welcome;
-      welcomeEl.classList.add('show');
-      await new Promise(r => setTimeout(r, skipped ? 200 : 750));
-      bootScreen.classList.add('fade-out');
-      await new Promise(r => setTimeout(r, 550));
-      document.body.style.overflow = '';
-      safeSet('sessionStorage', 'bootPlayed', '1');
-      bootScreen.remove();
-      window.dispatchEvent(new Event('portfolio:boot-complete'));
-    }
-    runBoot();
-  })();
 
   /* ===================== header / scroll progress / active nav ===================== */
   const header = document.querySelector('header');
@@ -378,293 +366,42 @@ Object.assign(translations.en, {
     syncMobileNavState();
   });
 
-  /* ===================== scroll reveal ===================== */
+  /* Reveal content on entry without delaying the hero or hiding long sections. */
   const revealEls = document.querySelectorAll('.reveal, .reveal-stagger');
-  if (reduceMotion) {
+  if (reduceMotion || !('IntersectionObserver' in window)) {
     revealEls.forEach(el => el.classList.add('in'));
-  } else if (hasGSAP) {
-    const { gsap, ScrollTrigger } = window;
-    gsap.registerPlugin(ScrollTrigger);
-    const motionMedia = gsap.matchMedia();
-    motionMedia.add({
-      all: 'all',
-      reduced: '(prefers-reduced-motion: reduce)',
-      finePointer: '(hover: hover) and (pointer: fine)'
-    }, context => {
-      const { reduced, finePointer } = context.conditions;
-      if (reduced) {
-        revealEls.forEach(el => el.classList.add('in'));
-        return;
-      }
-
-      document.documentElement.classList.add('gsap-ready');
-      const playHeroIntro = () => {
-        const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        intro.fromTo('.hero-copy .avail', { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: .72 })
-          .fromTo('.hero-copy .hello', { autoAlpha: 0, x: -18 }, { autoAlpha: 1, x: 0, duration: .56 }, '-=.42')
-          .fromTo('.hero-copy h1', { autoAlpha: 0, y: 30, rotationX: 8, transformPerspective: 900 }, { autoAlpha: 1, y: 0, rotationX: 0, duration: .78 }, '-=.34')
-          .fromTo('#typed-role', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .55 }, '-=.4')
-          .fromTo('.hero-copy .buttons .btn', { autoAlpha: 0, y: 18, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: .48, stagger: .1 }, '-=.25')
-          .fromTo('.hero-meta', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .5 }, '-=.24')
-          .fromTo('.editor-window', { autoAlpha: 0, y: 38, rotationY: -10, rotationX: 5 }, {
-            autoAlpha: 1, y: -6, rotationY: -4, rotationX: 1, duration: 1.05,
-            onComplete: () => gsap.to('.editor-window', { y: -12, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true })
-          }, '-=.56');
-      };
-      window.addEventListener('portfolio:boot-complete', playHeroIntro, { once: true });
-
-      gsap.to('.hero-ambient--violet', { x: 36, y: 28, scale: 1.12, duration: 8.5, ease: 'sine.inOut', repeat: -1, yoyo: true });
-      gsap.to('.hero-ambient--cyan', { x: -26, y: -34, scale: 1.16, duration: 7.2, ease: 'sine.inOut', repeat: -1, yoyo: true });
-
-      revealEls.forEach(el => {
-        const staggered = el.classList.contains('reveal-stagger');
-        const targets = staggered ? [...el.children] : el;
-        gsap.fromTo(targets,
-          { autoAlpha: 0, y: staggered ? 30 : 36, rotationX: staggered ? 4 : 2, transformPerspective: 1000, filter: 'blur(5px)' },
-          {
-            autoAlpha: 1, y: 0, rotationX: 0, filter: 'blur(0px)', duration: staggered ? .78 : .88,
-            stagger: staggered ? .085 : 0, ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-            onComplete: () => el.classList.add('in')
-          }
-        );
-      });
-
-      if (finePointer) {
-        const editor = document.querySelector('.editor-window');
-        if (editor) {
-          const rotateXTo = gsap.quickTo(editor, 'rotationX', { duration: .6, ease: 'power3.out' });
-          const rotateYTo = gsap.quickTo(editor, 'rotationY', { duration: .6, ease: 'power3.out' });
-          editor.addEventListener('pointermove', event => {
-            const rect = editor.getBoundingClientRect();
-            rotateYTo(-4 + ((event.clientX - rect.left) / rect.width - .5) * 9);
-            rotateXTo(1 + (.5 - (event.clientY - rect.top) / rect.height) * 7);
-          });
-          editor.addEventListener('pointerleave', () => { rotateYTo(-4); rotateXTo(1); });
-        }
-
-        document.querySelectorAll('.project-card').forEach(card => {
-          gsap.set(card, { transformPerspective: 1100, transformOrigin: '50% 50%' });
-          const rotateXTo = gsap.quickTo(card, 'rotationX', { duration: .46, ease: 'power3.out' });
-          const rotateYTo = gsap.quickTo(card, 'rotationY', { duration: .46, ease: 'power3.out' });
-          card.addEventListener('pointermove', event => {
-            const rect = card.getBoundingClientRect();
-            const x = (event.clientX - rect.left) / rect.width;
-            const y = (event.clientY - rect.top) / rect.height;
-            card.style.setProperty('--pointer-x', `${x * 100}%`);
-            card.style.setProperty('--pointer-y', `${y * 100}%`);
-            rotateYTo((x - .5) * 7);
-            rotateXTo((.5 - y) * 6);
-          });
-          card.addEventListener('pointerleave', () => { rotateXTo(0); rotateYTo(0); });
-        });
-      }
-    });
   } else {
-    const io = new IntersectionObserver((entries) => {
+    const revealObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        revealObserver.unobserve(entry.target);
       });
-    }, { threshold: 0.15 });
-    revealEls.forEach(el => io.observe(el));
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+    revealEls.forEach(el => revealObserver.observe(el));
   }
 
-  /* ===================== stat count-up ===================== */
-  const statEls = document.querySelectorAll('[data-count]');
-  const statIO = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const el = entry.target;
-      const target = parseInt(el.getAttribute('data-count'), 10);
-      if (reduceMotion) { el.textContent = target + '+'; statIO.unobserve(el); return; }
-      let start = 0;
-      const duration = 1100;
-      const startTime = performance.now();
-      function step(now) {
-        const progress = Math.min((now - startTime) / duration, 1);
-        el.textContent = Math.round(progress * target) + (progress === 1 ? '+' : '');
-        if (progress < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-      statIO.unobserve(el);
-    });
-  }, { threshold: 0.4 });
-  statEls.forEach(el => statIO.observe(el));
+  /* Counts are available immediately, even before a section enters the viewport. */
+  document.getElementById('portfolio-entry-count').textContent = document.querySelectorAll('.project-card').length;
+  document.getElementById('course-cert-count').textContent = document.querySelectorAll('.certificate-card').length;
 
-  /* ===================== skills tabs + animated bars ===================== */
   const tabBtns = document.querySelectorAll('.skills-tab-btn');
   const panels = { dev: document.getElementById('panel-dev'), design: document.getElementById('panel-design') };
-
-  function animateBars(panel) {
-    panel.querySelectorAll('.progress').forEach(bar => {
-      const pct = bar.getAttribute('data-pct');
-      requestAnimationFrame(() => { bar.style.width = pct + '%'; });
+  tabBtns.forEach(btn => btn.addEventListener('click', () => {
+    tabBtns.forEach(button => {
+      const active = button === btn;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
     });
-  }
-  tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      tabBtns.forEach(b => {
-        const active = b === btn;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
-      Object.values(panels).forEach(p => p.classList.remove('active'));
-      const target = panels[btn.dataset.tab];
-      target.classList.add('active');
-      animateBars(target);
-    });
-  });
-  const skillsSectionIO = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        animateBars(document.querySelector('.skills-panel.active'));
-        skillsSectionIO.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.3 });
-  const skillsSection = document.getElementById('skills');
-  if (skillsSection) skillsSectionIO.observe(skillsSection);
+    Object.values(panels).forEach(panel => panel.classList.remove('active'));
+    panels[btn.dataset.tab].classList.add('active');
+  }));
 
-  /* ===================== hero: role typing ===================== */
-  const roleTarget = document.getElementById('typed-role');
-  let roleTimeout;
-  function typeRoles() {
-    const roles = translations[currentLang].roles;
-    let roleIndex = 0, charIndex = 0, deleting = false;
-    roleTarget.innerHTML = '';
-    const cursor = document.createElement('span');
-    cursor.className = 'type-cursor';
-    const textSpan = document.createElement('span');
-    roleTarget.appendChild(textSpan);
-    roleTarget.appendChild(cursor);
-
-    function tick() {
-      const word = roles[roleIndex];
-      if (!deleting) {
-        charIndex++;
-        textSpan.textContent = word.slice(0, charIndex);
-        if (charIndex === word.length) {
-          deleting = true;
-          roleTimeout = setTimeout(tick, 1600);
-          return;
-        }
-        roleTimeout = setTimeout(tick, 62);
-      } else {
-        charIndex--;
-        textSpan.textContent = word.slice(0, charIndex);
-        if (charIndex === 0) {
-          deleting = false;
-          roleIndex = (roleIndex + 1) % roles.length;
-        }
-        roleTimeout = setTimeout(tick, 32);
-      }
-    }
-    tick();
-  }
+  // Keep the role readable immediately and when the language changes.
   function restartRoleTyping() {
-    clearTimeout(roleTimeout);
-    if (reduceMotion) {
-      roleTarget.textContent = translations[currentLang].roles[0];
-      return;
-    }
-    typeRoles();
+    document.getElementById('typed-role').textContent = translations[currentLang].hero_role;
   }
   restartRoleTyping();
-
-  /* ===================== hero: editor code typing ===================== */
-  const codeSnippets = {
-    about: [
-      'const developer = {',
-      '  name: "Ayan Abdimutalip",',
-      '  role: "Frontend & AI Developer",',
-      '  location: "Almaty, KZ",',
-      '  stack: ["React", "JS", "AI APIs"],',
-      '  status: "available",',
-      '  hireable: true',
-      '};',
-      '',
-      '// let\'s build something great'
-    ],
-    skills: [
-      'const skills = {',
-      '  frontend: ["React", "JS", "TS", "CSS"],',
-      '  ai: ["Prompt Eng", "LLM APIs", "RAG"],',
-      '  design: ["Figma", "Illustrator"],',
-      '  learning: true',
-      '};',
-      '',
-      '// scroll to Skills for the full breakdown'
-    ],
-    contact: [
-      'const contact = {',
-      '  email: "ayanabdimutalip@gmail.com",',
-      '  telegram: "@ayanabdimutalip",',
-      '  location: "Almaty, KZ",',
-      '  replyTime: "usually same day"',
-      '};',
-      '',
-      '// say hello — see the Contact section'
-    ]
-  };
-  let currentCodeLines = codeSnippets.about;
-  const typeTarget = document.getElementById('type-target');
-  let typeTimeout;
-
-  function highlight(raw) {
-    let html = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    html = html.replace(/(\/\/.*)$/gm, '<span class="c">$1</span>');
-    html = html.replace(/("(?:[^"\\]|\\.)*")/g, '<span class="s">$1</span>');
-    html = html.replace(/\b(const|true|false|return)\b/g, '<span class="k">$1</span>');
-    html = html.replace(/(^|\s)([a-zA-Z_]\w*)(?=:)/g, '$1<span class="p">$2</span>');
-    return html;
-  }
-
-  function typeCode(lines) {
-    currentCodeLines = lines || currentCodeLines;
-    const fullCode = currentCodeLines.join('\n');
-    clearTimeout(typeTimeout);
-    if (reduceMotion) {
-      typeTarget.innerHTML = highlight(fullCode);
-      return;
-    }
-    let i = 0;
-    typeTarget.textContent = '';
-    const caret = document.createElement('span');
-    caret.className = 'type-caret';
-    function step() {
-      i++;
-      typeTarget.textContent = fullCode.slice(0, i);
-      typeTarget.appendChild(caret);
-      if (i < fullCode.length) {
-        const c = fullCode[i - 1];
-        const delay = c === '\n' ? 90 : (Math.random() * 18 + 10);
-        typeTimeout = setTimeout(step, delay);
-      } else {
-        typeTimeout = setTimeout(() => { typeTarget.innerHTML = highlight(fullCode); }, 300);
-      }
-    }
-    step();
-  }
-  typeCode(codeSnippets.about);
-
-  /* editor tabs: about.js / skills.json / contact.md swap the typed code.
-     The 4th tab (ai.chat) is handled by ai-assistant.js — it owns the
-     "active" class there too, since it needs to also toggle the embedded
-     chat panel in lockstep. Here we just react to the 3 "code" tabs. */
-  document.querySelectorAll('#editor-tabs button[data-tab]').forEach((tabEl) => {
-    tabEl.addEventListener('click', () => {
-      if (tabEl.dataset.tab === 'ai') return;
-      document.querySelectorAll('#editor-tabs button[data-tab]').forEach((tab) => {
-        const active = tab === tabEl;
-        tab.classList.toggle('active', active);
-        tab.setAttribute('aria-pressed', String(active));
-      });
-      typeCode(codeSnippets[tabEl.dataset.tab] || codeSnippets.about);
-    });
-  });
 
   /* ===================== sitewide live background: network canvas ===================== */
   const canvas = document.getElementById('net-canvas');
@@ -800,17 +537,6 @@ Object.assign(translations.en, {
       el.addEventListener('mouseleave', () => { el.style.transform = ''; });
     });
   }
-
-  /* ===================== GitHub live stats ===================== */
-  const ghLiveText = document.getElementById('gh-live-text');
-  fetch('https://api.github.com/users/ayanabdimutalip')
-    .then(r => { if (!r.ok) throw new Error('gh error'); return r.json(); })
-    .then(data => {
-      ghLiveText.textContent = `${data.public_repos} repos · ${data.followers} followers`;
-    })
-    .catch(() => {
-      ghLiveText.textContent = 'view profile';
-    });
 
   /* ===================== local time (Almaty) ===================== */
   const localTimeEl = document.getElementById('local-time');
@@ -1067,7 +793,7 @@ Object.assign(translations.en, {
       { group: t.cmdk_actions, icon: 'fa-circle-half-stroke', label: t.cmd_theme, run: toggleTheme },
       { group: t.cmdk_actions, icon: 'fa-language', label: t.cmd_lang, run: () => setLang(currentLang === 'en' ? 'ru' : 'en') },
       { group: t.cmdk_actions, icon: 'fa-copy', label: t.cmd_copy, run: () => copyEmailBtn?.click() },
-      { group: t.cmdk_actions, icon: 'fa-brands fa-github', label: t.cmd_gh, run: () => window.open('https://github.com/ayanabdimutalip', '_blank') },
+      { group: t.cmdk_actions, icon: 'fa-brands fa-github', label: t.cmd_gh, run: () => window.open('https://github.com/Jarv1s-stack', '_blank') },
       { group: t.cmdk_actions, icon: 'fa-brands fa-linkedin', label: t.cmd_li, run: () => window.open('https://www.linkedin.com/in/ayan-abdimutalip-5a5b5a2b5/', '_blank') },
       { group: t.cmdk_actions, icon: 'fa-brands fa-telegram', label: t.cmd_tg, run: () => window.open('https://t.me/ayanabdimutalip', '_blank') }
     ];
@@ -1140,10 +866,12 @@ Object.assign(translations.en, {
 
   /* ===================== contact form ===================== */
   const contactForm = document.getElementById('contactForm');
+  const isGitHubPages = window.location.hostname.endsWith('.github.io');
+  if (isGitHubPages) document.getElementById('pages-contact-note').hidden = false;
   document.querySelector('.consultation-cta')?.addEventListener('click', () => {
     const subject = contactForm?.querySelector('[name="subject"]');
     if (subject) {
-      subject.value = currentLang === 'ru' ? 'Консультация с Аяном' : 'Consultation with Ayan';
+      subject.value = currentLang === 'ru' ? 'Обсуждение роли в команде' : 'Team role inquiry';
       subject.dispatchEvent(new Event('input', { bubbles: true }));
     }
   });
@@ -1160,6 +888,12 @@ Object.assign(translations.en, {
         subject: this.querySelector('input[name="subject"]').value.trim(),
         message: this.querySelector('textarea[name="message"]').value.trim()
       };
+      if (isGitHubPages) {
+        const body = `${formData.message}\n\n${formData.name}\n${formData.email}${formData.telegram ? '\n' + formData.telegram : ''}`;
+        window.location.href = `mailto:ayanabdimutalip@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(body)}`;
+        submitButton.disabled = false;
+        return;
+      }
       try {
         const response = await fetch('/api/contact', {
           method: 'POST',

@@ -1,0 +1,41 @@
+/* Hiring-focused portfolio presentation */
+.welcome{min-height:min(760px, 88vh);padding-bottom:48px}
+.hero-copy h1{font-size:clamp(2.35rem,4.6vw,3.5rem)}
+.hero-copy #typed-role{font-weight:650;color:var(--text);font-size:clamp(1.2rem,2vw,1.65rem);margin:0 0 12px;min-height:0}
+.hero-summary{max-width:48ch;color:var(--text-muted);font-size:clamp(1rem,1.4vw,1.14rem);line-height:1.65;margin:0 0 24px}
+.hero-meta a,.skill-evidence a,.case-detail a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.evidence-panel{padding:0;overflow:hidden;transform:none!important;box-shadow:var(--shadow-lg);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}
+.evidence-heading{display:flex;align-items:center;gap:16px;padding:20px 24px;border-bottom:1px solid var(--border);font:600 .88rem var(--font-mono);color:var(--text-muted)}
+.evidence-heading .traffic{display:flex;gap:5px}
+.evidence-entry{display:grid;grid-template-columns:30px 1fr 20px;gap:12px;align-items:center;padding:20px 24px;border-bottom:1px solid var(--border)}
+.evidence-entry:hover{background:var(--surface-2)}
+.evidence-entry strong,.evidence-entry small{display:block}
+.evidence-entry strong{font-family:var(--font-display);font-size:1.12rem}
+.evidence-entry small,.evidence-foot,.evidence-number{color:var(--text-muted);font:400 .78rem/1.5 var(--font-mono)}
+.evidence-entry > :last-child{color:var(--accent)}
+.evidence-foot{padding:0 24px;margin:16px 0}
+.stat-date{font-size:clamp(1.1rem,2vw,1.55rem)!important;white-space:nowrap}
+.skills-panel.active{gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.skill-evidence{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}
+.skill-evidence strong{font-family:var(--font-display);font-size:1rem}
+.skill-evidence span{color:var(--text-muted);font-size:.88rem;flex:1}
+.skill-evidence a,.case-detail a{font-size:.84rem}
+.case-detail{margin-top:14px;border-top:1px solid var(--border);padding-top:12px;color:var(--text-muted);font-size:.86rem}
+.case-detail summary{cursor:pointer;color:var(--text);font-weight:600}
+.case-detail p{margin:10px 0 6px}
+.project-card:has(.case-detail){min-height:0}
+:where(a,button,summary,input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.consultation-cta{cursor:pointer}
+@media(max-width:900px){.skills-panel.active{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+  .welcome{min-height:0;padding-top:calc(var(--header-h) + 36px);padding-bottom:38px}
+  .welcome .wrap{gap:28px}
+  .skills-panel.active{grid-template-columns:1fr}
+  .evidence-entry{padding:15px 18px}
+  .evidence-heading{padding:15px 18px}
+  .evidence-foot{padding:0 18px}
+}
+@media(prefers-reduced-motion:reduce){.evidence-panel{animation:none!important}}
+
+.project-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:auto}
+.source-link{font-size:.8rem;color:var(--text-muted);text-decoration:underline;text-underline-offset:3px}

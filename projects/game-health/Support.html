@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support - Health & Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* (Все стили остаются такими же) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #ffffff;
+            color: #2F5C6D;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #ffffff;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 20px rgba(47, 92, 109, 0.1);
+            border-bottom: 3px solid #6CB817;
+        }
+
+        .logo {
+            color: #2F5C6D;
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #6CB817;
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: #2F5C6D;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+
+        nav a:hover {
+            color: #6CB817;
+            background: rgba(108, 184, 23, 0.1);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .main-title {
+            color: #2F5C6D;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 2.5rem;
+        }
+
+        .main-title span {
+            color: #6CB817;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #2F5C6D;
+            margin-bottom: 3rem;
+            font-size: 1.2rem;
+        }
+
+        .support-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .support-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .contact-info {
+            background: #f8f9fa;
+            border: 2px solid #6CB817;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(47, 92, 109, 0.1);
+        }
+
+        .contact-info h3 {
+            color: #2F5C6D;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-icon {
+            background: #6CB817;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .contact-text h4 {
+            color: #2F5C6D;
+            margin-bottom: 0.3rem;
+        }
+
+        .contact-text p {
+            color: #2F5C6D;
+            font-size: 0.9rem;
+        }
+
+        .report-form {
+            background: #f8f9fa;
+            border: 2px solid #6CB817;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(47, 92, 109, 0.1);
+        }
+
+        .report-form h3 {
+            color: #2F5C6D;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2F5C6D;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #2F5C6D;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #6CB817;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .submit-btn {
+            background: #6CB817;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            background: #5aa314;
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .status-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .status-loading {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .faq-section {
+            background: #f8f9fa;
+            border: 2px solid #6CB817;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 4px 15px rgba(47, 92, 109, 0.1);
+        }
+
+        .faq-section h3 {
+            color: #2F5C6D;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .faq-item {
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 1rem;
+        }
+
+        .faq-question {
+            color: #2F5C6D;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-answer {
+            color: #2F5C6D;
+            display: none;
+            padding-top: 0.5rem;
+        }
+
+        .faq-toggle {
+            background: none;
+            border: none;
+            color: #6CB817;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 0.3rem;
+        }
+
+        .char-counter.warning {
+            color: #ffc107;
+        }
+
+        .char-counter.error {
+            color: #dc3545;
+        }
+
+        .loading {
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+
+        .loading-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #6CB817;
+            margin: 0 2px;
+            animation: loading 1.4s infinite;
+        }
+
+        .loading-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes loading {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div onclick="window.location.href=(`/index.html`)" class="logo">Health & <span>Game</span></div>
+        <nav>
+            <a href="./Push-Up.html">PUSH-UP</a>
+            <a href="./Psixo.html">TEST</a>
+            <a href="./Support.html">SUPPORT</a>
+            <a href="./Profile.html">PROFILE</a>
+            <a href="./DialogwithAI.html">DIALOGUE WITH AI</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1 class="main-title">Support & <span>Feedback</span></h1>
+        <p class="subtitle">We're here to help! Report bugs, suggest features, or get assistance</p>
+
+        <div class="support-grid">
+            <div class="contact-info">
+                <h3>📞 Contact Information</h3>
+
+                <div class="contact-item">
+                    <div class="contact-icon">📧</div>
+                    <div class="contact-text">
+                        <h4>Email Support</h4>
+                        <p>support@healthandgame.com<br>Response within 24 hours</p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">🕒</div>
+                    <div class="contact-text">
+                        <h4>Support Hours</h4>
+                        <p>Monday - Friday: 9:00 AM - 6:00 PM<br>Weekends: Emergency support only</p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">🚨</div>
+                    <div class="contact-text">
+                        <h4>Emergency Contact</h4>
+                        <p>For critical issues affecting your account or safety</p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">📋</div>
+                    <div class="contact-text">
+                        <h4>Before Reporting</h4>
+                        <p>Check if your issue is already listed in our FAQ section below</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-form">
+                <h3>🚨 Report an Issue</h3>
+                <form id="support-form">
+                    <div class="form-group">
+                        <label for="issue-type">Type of Issue *</label>
+                        <select id="issue-type" required>
+                            <option value="">Select issue type</option>
+                            <option value="bug">Bug Report</option>
+                            <option value="feature">Feature Request</option>
+                            <option value="ui-ux">UI/UX Problem</option>
+                            <option value="performance">Performance Issue</option>
+                            <option value="security">Security Concern</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="urgency">Urgency Level *</label>
+                        <select id="urgency" required>
+                            <option value="">Select urgency</option>
+                            <option value="low">Low - Minor inconvenience</option>
+                            <option value="medium">Medium - Affects functionality</option>
+                            <option value="high">High - Cannot use feature</option>
+                            <option value="critical">Critical - System down/safety issue</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="page">Affected Page (if applicable)</label>
+                        <input type="text" id="page" placeholder="e.g., Push-Up Tracker, Mental Health Check">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description *</label>
+                        <textarea id="description" placeholder="Please describe the issue in detail. Include steps to reproduce if it's a bug..." required maxlength="1000"></textarea>
+                        <div class="char-counter" id="char-counter">0/1000</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact-email">Your Email (optional)</label>
+                        <input type="email" id="contact-email" placeholder="We'll contact you if we need more information">
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submit-btn">
+                        Send Report
+                    </button>
+
+                    <div class="status-message" id="status-message"></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="faq-section">
+            <h3>❓ Frequently Asked Questions</h3>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    How long does it take to get a response?
+                    <button class="faq-toggle">+</button>
+                </div>
+                <div class="faq-answer">
+                    We typically respond within 24 hours for standard issues. Critical issues are prioritized and may receive a response within 2-4 hours during business hours.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    What information should I include in a bug report?
+                    <button class="faq-toggle">+</button>
+                </div>
+                <div class="faq-answer">
+                    Please include: 1) Steps to reproduce the issue, 2) What you expected to happen, 3) What actually happened, 4) Your browser and device information, 5) Screenshots if possible.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    Can I request new features?
+                    <button class="faq-toggle">+</button>
+                </div>
+                <div class="faq-answer">
+                    Absolutely! We welcome feature requests. Please use the "Feature Request" option in the report form and describe how the feature would improve your experience.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    Is my data safe when I report issues?
+                    <button class="faq-toggle">+</button>
+                </div>
+                <div class="faq-answer">
+                    Yes, we take privacy seriously. Your reports are stored securely and we only use the information to improve our services. Email addresses are optional and used only for follow-ups.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    What if I have a security concern?
+                    <button class="faq-toggle">+</button>
+                </div>
+                <div class="faq-answer">
+                    For security concerns, please select "Security Concern" as the issue type and provide detailed information. We treat security issues with the highest priority and confidentiality.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        // DOM Elements
+        const supportForm = document.getElementById('support-form');
+        const description = document.getElementById('description');
+        const charCounter = document.getElementById('char-counter');
+        const submitBtn = document.getElementById('submit-btn');
+        const statusMessage = document.getElementById('status-message');
+        const faqToggles = document.querySelectorAll('.faq-toggle');
+
+        // Character counter
+        description.addEventListener('input', updateCharCounter);
+
+        function updateCharCounter() {
+            const count = description.value.length;
+            charCounter.textContent = `${count}/1000`;
+
+            if (count > 900) {
+                charCounter.className = 'char-counter error';
+            } else if (count > 750) {
+                charCounter.className = 'char-counter warning';
+            } else {
+                charCounter.className = 'char-counter';
+            }
+        }
+
+        // FAQ toggle functionality
+        faqToggles.forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const faqItem = this.closest('.faq-item');
+                const answer = faqItem.querySelector('.faq-answer');
+
+                if (answer.style.display === 'block') {
+                    answer.style.display = 'none';
+                    this.textContent = '+';
+                } else {
+                    answer.style.display = 'block';
+                    this.textContent = '-';
+                }
+            });
+        });
+
+        // This static preview does not send support requests.
+        supportForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (validateForm()) showStatus('Support delivery is unavailable in this static demo.', 'error');
+        });
+
+        // Form validation
+        function validateForm() {
+            const issueType = document.getElementById('issue-type').value;
+            const urgency = document.getElementById('urgency').value;
+            const description = document.getElementById('description').value;
+
+            if (!issueType) {
+                showStatus('Please select the type of issue.', 'error');
+                return false;
+            }
+
+            if (!urgency) {
+                showStatus('Please select the urgency level.', 'error');
+                return false;
+            }
+
+            if (!description.trim()) {
+                showStatus('Please provide a description of the issue.', 'error');
+                return false;
+            }
+
+            if (description.length < 10) {
+                showStatus('Please provide a more detailed description (at least 10 characters).', 'error');
+                return false;
+            }
+
+            return true;
+        }
+
+        // UI helper functions
+        function setLoadingState(loading) {
+            if (loading) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = 'Sending<span class="loading"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></span>';
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Report';
+            }
+        }
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message status-${type}`;
+            statusMessage.style.display = 'block';
+
+            // Auto-hide success messages after 5 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusMessage.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Initialize character counter
+        updateCharCounter();
+
+    </script>
+</body>
+</html>

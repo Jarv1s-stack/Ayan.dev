@@ -4,7 +4,7 @@
    syntax-theme palette, git-log timeline, command palette.
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('assets/fonts/fonts.css');
 
 :root{
   /* ---- syntax-theme palette (dark) ---- */

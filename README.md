@@ -2,6 +2,45 @@
 
 Portfolio site and project lab for Ayan Abdimutalip. Fluctlight is included in this repository at [`projects/fluctlight/`](projects/fluctlight/) as a first-party page, with its Three.js scene and chat code served from the portfolio itself.
 
+## Portfolio and CV
+
+The homepage highlights selected work, links skills to source code, and presents the Meta certificate separately from project experience. Portfolio entry counts include the portfolio itself and grouped project entries. They do not represent employment history or production users.
+
+The React example is [Budget Manager](https://github.com/Jarv1s-stack/manage-batget-app). The Next.js and TypeScript example is [Слышно](https://github.com/Jarv1s-stack/hackathon_2026), a call-review prototype that requires service credentials for its connected features.
+
+## Browser demos
+
+Project cards open browser demos and provide separate source links. The static
+previews for Budget Manager and Слышно are built from
+`project-sources/budget-manager` and `project-sources/slyshno-preview`.
+Run `npm ci` and `npm run build` in the relevant source directory, then copy
+its `dist/` contents to `projects/budget-manager/` or `projects/slyshno/`.
+The Слышно preview uses sample records and disables recording and cloud services.
+The inVision U and Game Health previews also disable external AI or support
+delivery and use local demo data.
+
+Jarvis and Event Platform currently have descriptive notes only. Their
+cards link to those notes until public source or demo URLs are available.
+GitHub Pages serves static files. Fluctlight's connected chat and speech
+features require the configured Vercel deployment.
+
+The editable English CV is [`cv.html`](cv.html), with a print-ready [`Ayan-CV.pdf`](Ayan-CV.pdf). It describes project work and certification. Add verified employment dates, team responsibilities, results and language levels when available. After editing the CV, use its print action to save a new PDF.
+
+## Checks
+
+With Node.js 22 or newer, run the following from the repository root.
+
+```sh
+node --test tests/*.test.mjs
+node --check script.js
+```
+
+GitHub Actions runs these checks on pushes and pull requests. The tests cover portfolio counts, local links, CV content and API validation without contacting external services.
+
+Fonts, icons and animation scripts are served locally. Font licenses are in `assets/fonts/` and `assets/fontawesome/`. GSAP is distributed under its [standard license](https://gsap.com/standard-license/).
+
+On GitHub Pages, the contact form opens the visitor's email application. On Vercel, it uses the configured Telegram delivery handler described below.
+
 **Live portfolio:** <https://jarv1s-stack.github.io/Ayan.dev/>
 **Vercel deployment:** <https://ayan-dev-projects.vercel.app/>
 

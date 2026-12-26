@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>inVision U — AI Candidate Selection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+
+<!-- АНИМИРОВАННЫЙ ФОН -->
+<canvas id="bg-canvas"></canvas>
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+<div class="bg-glow bg-glow-3"></div>
+
+<!-- TOAST УВЕДОМЛЕНИЯ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ЭКРАН АВТОРИЗАЦИИ -->
+<div id="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:28px">
+      <div class="logo-badge" style="margin:0 auto 12px;display:inline-flex">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        <span>AI SYSTEM</span>
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px" id="auth-welcome-title">Welcome</div>
+      <div style="font-size:13px;color:var(--text2)" id="auth-subtitle-text">AI Candidate Selection Platform</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="auth-tab-login" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" id="auth-tab-register" onclick="switchAuthTab('register')">Register</button>
+    </div>
+    <div class="auth-error" id="auth-error-msg"></div>
+    <div class="auth-success" id="auth-success-msg"></div>
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="auth-field">
+        <label class="auth-label">Email</label>
+        <input class="auth-input" id="login-email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Password</label>
+        <input class="auth-input" id="login-password" type="password" placeholder="••••••••"
+               onkeydown="if(event.key==='Enter')handleLogin()">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="handleLogin()">
+        Sign In
+      </button>
+      <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--text3)">
+        Demo: register any account. For Committee role use code <strong style="color:var(--orange);font-family:'JetBrains Mono',monospace">INVISION2025</strong>
+      </div>
+    </div>
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none">
+      <div class="auth-field">
+        <label class="auth-label">Full Name</label>
+        <input class="auth-input" id="reg-name" type="text" placeholder="Aibek Karimov">
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Email</label>
+        <input class="auth-input" id="reg-email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Password</label>
+        <input class="auth-input" id="reg-password" type="password" placeholder="••••••••">
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Role</label>
+        <select class="auth-role-select" id="reg-role" onchange="onRoleChange()">
+          <option value="viewer">Viewer (Read-only)</option>
+          <option value="committee">Admissions Committee</option>
+        </select>
+      </div>
+      <div id="committee-code-block" style="display:none">🔐 Committee role requires an authorization code from your admin.</div>
+      <div class="auth-field" id="code-field" style="display:none">
+        <label class="auth-label">Committee Authorization Code</label>
+        <input class="auth-input" id="reg-code" type="text" placeholder="Enter access code"
+               style="font-family:'JetBrains Mono',monospace;letter-spacing:2px">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="handleRegister()">
+        Create Account
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+<div id="app-wrapper" style="display:none">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      <span>AI SYSTEM</span>
+    </div>
+    <div class="logo-title">inVision U</div>
+    <div class="logo-sub">Candidate Intelligence Platform</div>
+  </div>
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <button class="nav-item active" data-nav="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-nav="pipeline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12H2M22 12L18 8M22 12L18 16"/></svg>
+        Pipeline
+        <span class="nav-badge orange" id="badge-pipeline">0 New</span>
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Candidates</div>
+      <button class="nav-item" data-nav="candidates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        All Candidates
+        <span class="nav-badge" id="badge-total">0</span>
+      </button>
+      <button class="nav-item" data-nav="upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload & Analyze
+      </button>
+      <button class="nav-item" data-nav="shortlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Shortlist
+        <span class="nav-badge green" id="badge-shortlist">0</span>
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Analytics</div>
+      <button class="nav-item" data-nav="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </button>
+      <button class="nav-item" data-nav="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Settings
+      </button>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="avatar" id="sidebar-avatar">?</div>
+    <div class="user-info">
+      <div class="user-name" id="sidebar-user-name">Loading...</div>
+      <div class="user-role" id="sidebar-user-role">—</div>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+      <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="global-search" placeholder="Search candidates...">
+      </div>
+      <!-- <select class="lang-select" id="lang-selector">
+        <option value="en">🇬🇧 EN</option>
+        <option value="ru">🇷🇺 RU</option>
+        <option value="kk">🇰🇿 KK</option>
+      </select> -->
+      <button class="btn btn-ghost btn-sm committee-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload
+      </button>
+      <button class="btn btn-ghost btn-sm" id="logout-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- DASHBOARD -->
+    <div class="section active" id="section-dashboard">
+      <div class="grid-4" style="margin-bottom:20px" id="dashboard-stats"></div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card fade-up">
+          <div class="section-header"><div><h2 style="font-size:16px">Funnel Overview</h2><p>Real-time selection pipeline</p></div></div>
+          <div class="pipeline" id="pipeline-funnel"></div>
+          <div class="card-title" style="margin-bottom:8px">Applications by Week</div>
+          <div class="bar-chart" id="weekly-chart"></div>
+        </div>
+        <div class="card fade-up">
+          <div class="section-header"><div><h2 style="font-size:16px">Recent Activity</h2><p>System events & committee actions</p></div></div>
+          <div id="activity-feed"></div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card fade-up"><div class="card-title">Score Distribution</div><div id="score-dist" style="margin-top:14px"></div></div>
+        <div class="card fade-up"><div class="card-title">Geography</div><div id="geo-chart" style="margin-top:14px"></div></div>
+        <div class="card fade-up"><div class="card-title">AI Flags</div><div id="flags-chart" style="margin-top:14px"></div></div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="section" id="section-pipeline">
+      <div class="section-header"><div><h2>Selection Pipeline</h2><p>Track every candidate through the admissions funnel</p></div></div>
+      <div class="grid-4" style="margin-bottom:20px" id="pipeline-stage-cards"></div>
+      <div class="card">
+        <div class="section-header"><div><h2 style="font-size:16px">All Candidates</h2></div><button class="btn btn-ghost btn-sm" data-nav="candidates">View All</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Score</th><th>Stage</th><th>AI Flag</th><th>Next Action</th><th>Updated</th></tr></thead><tbody id="pipeline-table"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- CANDIDATES -->
+    <div class="section" id="section-candidates">
+      <div class="section-header"><div><h2>All Candidates</h2><p id="candidates-count-label">Loading...</p></div><div style="display:flex;gap:8px"><div class="search-wrap"><input class="search-input" id="candidate-search" placeholder="Search..."></div><select class="filter-select" id="filter-score"><option value="">All Scores</option><option value="90">90+ Elite</option><option value="75">75–89 Strong</option><option value="60">60–74 Average</option><option value="0">Below 60</option></select><select class="filter-select" id="filter-status"><option value="">All Stages</option><option value="shortlist">Shortlisted</option><option value="review">Review</option><option value="flagged">Flagged</option><option value="screening">Screening</option></select><select class="filter-select" id="filter-city"><option value="">All Cities</option></select></div></div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th onclick="sortCandidates('name')" style="cursor:pointer">Candidate ↕</th><th onclick="sortCandidates('score')" style="cursor:pointer">Score ↕</th><th onclick="sortCandidates('leadership')" style="cursor:pointer">Leadership ↕</th><th>Motivation</th><th>Growth</th><th>AI Integrity</th><th>Status</th><th>Action</th></tr></thead><tbody id="candidates-table"></tbody></table><div id="no-results" style="display:none;text-align:center;padding:32px;color:var(--text3)">No candidates match the current filters.</div></div></div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="section" id="section-upload">
+      <div class="section-header"><div><h2>Upload & Analyze</h2><p>Submit candidate materials for AI evaluation</p></div></div>
+      <div class="grid-2">
+        <div><div class="card"><h3 style="font-size:15px;margin-bottom:16px">Upload Candidate Data</h3><div class="upload-zone" id="drop-zone"><div class="upload-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><div class="upload-text">Drop CSV file here or click to upload</div><div class="upload-sub">Supports: CSV (name, city, age, school, essay_text, ...)</div></div><input type="file" id="file-input" accept=".csv" style="display:none"><div id="upload-status" style="display:none"></div><div style="margin-top:12px"><div style="font-size:12px;color:var(--text3);margin-bottom:8px">📎 Download test file: <a id="csv-download" style="color:var(--accent);cursor:pointer;text-decoration:underline">test_candidates.csv</a></div></div><button class="btn btn-primary" id="analyze-btn" style="width:100%;justify-content:center;margin-top:8px" disabled>Run AI Analysis</button></div></div>
+        <div><div id="analysis-placeholder" class="card" style="text-align:center;padding:48px"><div style="font-size:42px;margin-bottom:12px">🤖</div><div style="font-weight:600;margin-bottom:8px">AI Analysis Ready</div><div style="font-size:13px;color:var(--text2)">Upload a CSV and click "Run AI Analysis" to see results</div></div><div id="analysis-result" class="card" style="display:none"><div style="font-weight:700;margin-bottom:16px">Analysis Results</div><div id="analysis-output"></div></div></div>
+      </div>
+    </div>
+
+    <!-- SHORTLIST -->
+    <div class="section" id="section-shortlist">
+      <div class="section-header"><div><h2>Shortlist</h2><p>Top candidates ready for committee decision</p></div></div>
+      <div class="grid-2"><div><div style="font-weight:700;margin-bottom:12px">Shortlisted Candidates</div><div id="shortlist-cards"></div></div><div class="card"><div style="font-weight:700;margin-bottom:4px">Committee Summary</div><div style="font-size:12px;color:var(--text2);margin-bottom:16px">Overall shortlist statistics</div><div id="shortlist-stats"></div></div></div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="section" id="section-analytics">
+      <div class="section-header"><div><h2>Analytics</h2><p>Cohort trends and performance metrics</p></div></div>
+      <div class="grid-3" id="analytics-grid"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="section" id="section-settings">
+      <div class="section-header"><div><h2>Settings</h2><p>Configure AI scoring weights and system behavior</p></div></div>
+      <div class="grid-2">
+        <div class="card"><div style="font-weight:700;margin-bottom:4px">Scoring Weights</div><div style="font-size:12px;color:var(--text2);margin-bottom:20px">Adjust how much each dimension impacts the final score</div>
+          <div class="settings-row"><div class="settings-info"><div class="settings-label">Essay Authenticity</div><div class="settings-desc">Weight given to original writing detection</div></div><input type="range" class="weight-slider" min="0" max="100" value="25"><span style="font-size:12px;color:var(--accent);font-weight:600;min-width:34px">25%</span></div>
+          <div class="settings-row"><div class="settings-info"><div class="settings-label">Leadership Signals</div><div class="settings-desc">NLP detection of leadership language</div></div><input type="range" class="weight-slider" min="0" max="100" value="30"><span>30%</span></div>
+          <div class="settings-row"><div class="settings-info"><div class="settings-label">Growth Path</div><div class="settings-desc">Trajectory score — progress over time</div></div><input type="range" class="weight-slider" min="0" max="100" value="25"><span>25%</span></div>
+          <div class="settings-row"><div class="settings-info"><div class="settings-label">Motivation Clarity</div><div class="settings-desc">Goal articulation and value alignment</div></div><input type="range" class="weight-slider" min="0" max="100" value="20"><span>20%</span></div>
+          <div style="margin-top:16px"><button class="btn btn-primary" id="recalc-scores" style="width:100%">Recalculate Scores</button></div>
+        </div>
+        <div class="card"><div style="font-weight:700;margin-bottom:4px">System Behavior</div><div style="font-size:12px;color:var(--text2);margin-bottom:20px">Control AI autonomy and notifications</div>
+          <div class="settings-row"><div class="settings-info"><div class="settings-label">Auto-shortlist above 90</div><div class="settings-desc">Automatically flag elite candidates</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="settings-row"><div class="settings-info"><div class="settings-label">AI Writing Detection</div><div class="settings-desc">Flag essays with GPT usage probability</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="settings-row"><div class="settings-info"><div class="settings-label">Rural Candidate Boost</div><div class="settings-desc">+5 pts for rural applicants</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          <div class="settings-row"><div class="settings-info"><div class="settings-label">Audit Log</div><div class="settings-desc">Log all overrides and AI decisions</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="settings-row"><div class="settings-info"><div class="settings-label" style="color:var(--red)">Reset Candidates</div><div class="settings-desc">Remove all uploaded candidates and restore default 8</div></div><button class="btn btn-danger btn-sm" id="reset-candidates-btn">Reset</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal"><div class="modal"><div class="modal-header"><div class="modal-title" id="modal-title">Candidate Profile</div><button class="modal-close" onclick="closeModal()">✕</button></div><div id="modal-body"></div></div></div>
+
+<!-- AI CHAT BUTTON -->
+<button class="ai-chat-btn" onclick="toggleChat()" title="AI Assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+<div class="ai-chat-panel" id="ai-chat-panel"><div class="ai-chat-header"><div class="ai-chat-header-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><div><div class="ai-chat-title">DeepSeek AI Assistant</div><div style="font-size:11px;color:var(--green);display:flex;align-items:center;gap:4px"><div style="width:6px;height:6px;border-radius:50%;background:var(--green)"></div>Online</div></div><button class="ai-chat-close" onclick="toggleChat()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="ai-chat-messages" id="ai-chat-messages"></div><div class="ai-chat-input-area"><textarea class="ai-chat-input" id="ai-chat-input" rows="1" placeholder="Ask about candidates, scores, pipeline..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMessage();}"></textarea><button class="ai-chat-send" id="ai-send-btn" onclick="sendChatMessage()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -21,6 +21,7 @@ let busy = false;
 let speechToken = 0;
 let audioContext = null;
 let activeSource = null;
+let activeAnalysis = null;
 let speechQueue = [];
 let queueCursor = 0;
 let queueWaiters = [];
@@ -48,6 +49,8 @@ function notifyQueue() {
 function stopVoiceOutput() {
   speechToken += 1;
   window.speechSynthesis?.cancel();
+  activeAnalysis?.stop();
+  activeAnalysis = null;
   try { activeSource?.stop(); } catch {}
   activeSource = null;
   notifyQueue();
@@ -143,7 +146,8 @@ function playFishAudio(item, text, token) {
     if (!context || token !== speechToken) { reject(new Error('speech_cancelled')); return; }
     const source = context.createBufferSource();
     source.buffer = item.audioBuffer;
-    source.connect(context.destination);
+    const analysis = window.FluctlightAudio.connect(context, source, (levels) => window.Fluctlight?.setAudioLevels(levels));
+    activeAnalysis = analysis;
     activeSource = source;
     const startAt = context.currentTime + 0.035;
     let visible = 0;
@@ -155,7 +159,6 @@ function playFishAudio(item, text, token) {
       if (next > visible) {
         appendOutput(text.slice(visible, next));
         visible = next;
-        window.Fluctlight?.pulse(0.08);
       }
       if (elapsed < item.audioBuffer.duration) raf = requestAnimationFrame(paint);
       else {
@@ -165,6 +168,8 @@ function playFishAudio(item, text, token) {
     };
     source.onended = () => {
       cancelAnimationFrame(raf);
+      analysis.stop();
+      if (activeAnalysis === analysis) activeAnalysis = null;
       if (token === speechToken) {
         if (visible < text.length) appendOutput(text.slice(visible));
         window.Fluctlight?.setSpeaking(false);
@@ -179,7 +184,11 @@ function playFishAudio(item, text, token) {
       window.Fluctlight?.setSpeaking(true);
       setStatus('speaking', 'Говорю…');
       raf = requestAnimationFrame(paint);
-    } catch (error) { reject(error); }
+    } catch (error) {
+      analysis.stop();
+      if (activeAnalysis === analysis) activeAnalysis = null;
+      reject(error);
+    }
   });
 }
 

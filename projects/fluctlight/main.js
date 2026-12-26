@@ -151,6 +151,8 @@ const U = {
   uChaos: { value: params.chaos },
   uDensity: { value: params.density },
   uPulse: { value: params.pulse },
+  uAudio: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uOnset: { value: 0 },
   uPR: { value: renderer.getPixelRatio() },
   // pixels-per-world-unit at unit depth — keeps point sizes physical
   uProj: { value: 1000 },
@@ -168,6 +170,7 @@ const voice = {
   listening: 0, listeningTarget: 0,
   thinking: 0, thinkingTarget: 0,
   typing: 0, typingTarget: 0,
+  audio: new THREE.Vector4(0, 0, 0, 0), audioTarget: new THREE.Vector4(0, 0, 0, 0), onset: 0,
   // brief warm flash layered on the core each time a word lands
   flash: 0,
 };
@@ -176,7 +179,14 @@ window.Fluctlight = {
     voice.energy = Math.min(1.6, voice.energy + amount);
     voice.flash = Math.min(1, voice.flash + amount * 0.9);
   },
-  setSpeaking(on) { voice.speakingTarget = on ? 1 : 0; },
+  setSpeaking(on) {
+    voice.speakingTarget = on ? 1 : 0;
+    if (!on) voice.audioTarget.set(0, 0, 0, 0);
+  },
+  setAudioLevels(levels = {}) {
+    const level = (value) => Number.isFinite(value) ? THREE.MathUtils.clamp(value, 0, 1) : 0;
+    voice.audioTarget.set(level(levels.rms), level(levels.bass), level(levels.mid), level(levels.treble));
+  },
   setListening(on) { voice.listeningTarget = on ? 1 : 0; },
   // waiting on the AI reply — a slower, searching unease before it speaks
   setThinking(on) { voice.thinkingTarget = on ? 1 : 0; },
@@ -260,6 +270,54 @@ function buildShell() {
 const shell = buildShell();
 group.add(shell);
 
+// Short radial strokes respond to different voice bands at the outer edge.
+function buildVoiceSpokes() {
+  const count = embedded ? 700 : 1100;
+  const positions = new Float32Array(count * 6);
+  const sides = new Float32Array(count * 2);
+  const seeds = new Float32Array(count * 2);
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < count; i++) {
+    const y = 1 - 2 * (i + 0.5) / count;
+    const r = Math.sqrt(1 - y*y);
+    const direction = [r*Math.cos(i*golden), y, r*Math.sin(i*golden)];
+    const seed = Math.random();
+    for (let side = 0; side < 2; side++) {
+      const vertex = i*2 + side;
+      for (let j = 0; j < 3; j++) positions[vertex*3+j] = direction[j]*1.765;
+      sides[vertex] = side;
+      seeds[vertex] = seed;
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('aSide', new THREE.BufferAttribute(sides, 1));
+  geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+  const material = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U },
+    vertexShader: `
+      attribute float aSide, aSeed;
+      uniform float uTime, uOnset;
+      uniform vec4 uAudio;
+      varying float vAlpha;
+      void main() {
+        vec3 n = normalize(position);
+        float band = aSeed < 0.34 ? uAudio.y : (aSeed < 0.72 ? uAudio.z : uAudio.w);
+        float ripple = 0.55 + 0.45*sin(n.y*19.0 + n.x*13.0 - uTime*3.0 + aSeed*5.0);
+        float spikeLength = 0.012 + (band*0.15 + uAudio.x*0.055 + uOnset*0.04)*ripple;
+        vec3 p = position + n*aSide*spikeLength;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float rim = pow(1.0 - abs(dot(normalize(mat3(modelViewMatrix)*n), normalize(-mv.xyz))), 2.0);
+        vAlpha = rim * (0.025 + band*0.60 + uAudio.x*0.16) * (1.0 - aSide*0.5);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `varying float vAlpha;
+      void main() { gl_FragColor = vec4(0.10, 0.75, 1.0, vAlpha); }`,
+  });
+  return new THREE.LineSegments(geometry, material);
+}
+group.add(buildVoiceSpokes());
+
 /* A turbulent, luminous membrane inside the regular outer lattice. */
 function buildPlasma() {
   const count = embedded ? 50000 : SMALL ? 60000 : 85000;
@@ -284,7 +342,8 @@ function buildPlasma() {
     uniforms: { ...U },
     vertexShader: SNOISE + `
       attribute float aSeed;
-      uniform float uTime, uProj, uChaos, uPulse;
+      uniform float uTime, uProj, uChaos, uPulse, uOnset;
+      uniform vec4 uAudio;
       varying float vAlpha;
       varying float vAngle;
       varying vec3 vColor;
@@ -307,13 +366,25 @@ function buildPlasma() {
         float broad = snoise(q);
         float fine = snoise(q*2.7 + vec3(9.1, 2.7, -5.4));
         float ridge = 1.0 - smoothstep(0.025, 0.31, abs(broad + fine*0.34));
+        float waveA = sin(normal.y*11.0 + normal.x*4.0 + broad*1.8 - uTime*2.3);
+        float waveB = sin(normal.x*8.0 - normal.z*6.0 + fine*0.8 + uTime*1.7);
+        float wave = waveA*0.64 + waveB*0.36;
+        float voice = clamp(uAudio.x*0.65 + uAudio.y*0.20 + uAudio.z*0.35, 0.0, 1.0);
+        p += normal * wave * (0.055 + voice*0.09 + uOnset*0.03);
+        p.y += wave * (0.045 + voice*0.07);
+        p += crossAxis * uAudio.w * 0.012 * sin(phase*3.0 + uTime*speed*3.0);
+        p += normal * 0.014 * sin(uTime*speed*2.1 + phase*4.0);
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         vec3 viewTangent = mat3(modelViewMatrix) * (axis + crossAxis*0.25);
         vAngle = atan(viewTangent.y, viewTangent.x) + (aSeed-0.5)*0.6;
         float flick = 0.72 + 0.28*sin(uTime*2.0 + aSeed*53.0);
-        vAlpha = (0.018 + ridge*0.72) * flick * (0.78 + uChaos*0.26 + uPulse*0.08);
+        float crest = smoothstep(-0.65, 0.75, wave);
+        float clusterWeight = smoothstep(-0.55, 0.55, sin(normal.y*5.5 + normal.x*4.5 - uTime*1.9)*0.7 + broad*0.5);
+        float facing = abs(dot(normalize(mat3(modelViewMatrix)*normal), normalize(-mv.xyz)));
+        float edge = mix(0.52, 1.0, smoothstep(0.0, 0.55, facing));
+        vAlpha = (0.008 + ridge*ridge*1.25) * flick * mix(0.42, 1.55, crest) * mix(0.48, 1.2, clusterWeight) * edge * (0.85 + voice*0.45);
         vColor = mix(vec3(0.015, 0.40, 0.46), vec3(0.055, 0.95, 0.76), ridge);
-        gl_PointSize = max(1.0, (0.013 + ridge*0.012) * uProj / -mv.z);
+        gl_PointSize = max(1.0, (0.013 + ridge*0.018) * uProj / -mv.z);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
@@ -480,7 +551,7 @@ group.add(core);
 
 // A soft inner glow spreads through the center of the membrane.
 const coreGlow = new THREE.Mesh(
-  new THREE.SphereGeometry(0.62, 40, 28),
+  new THREE.SphereGeometry(0.76, 40, 28),
   new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { ...U },
@@ -493,11 +564,12 @@ const coreGlow = new THREE.Mesh(
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
-      uniform float uTime, uPulse;
+      uniform float uTime, uPulse, uOnset;
+      uniform vec4 uAudio;
       varying vec3 vNormal, vView;
       void main() {
         float facing = max(0.0, dot(normalize(vNormal), normalize(vView)));
-        float glow = pow(facing, 4.0) * (0.27 + 0.06*sin(uTime*(1.0+uPulse)));
+        float glow = pow(facing, 3.0) * (0.34 + 0.04*sin(uTime*(1.0+uPulse)) + uAudio.x*0.35 + uOnset*0.10);
         gl_FragColor = vec4(vec3(0.10, 0.90, 0.78), glow);
       }`,
   })
@@ -815,6 +887,16 @@ function animate(timestamp) {
   voice.listening += (voice.listeningTarget - voice.listening) * Math.min(1, dt * 4);
   voice.thinking += (voice.thinkingTarget - voice.thinking) * Math.min(1, dt * 3);
   voice.typing += (voice.typingTarget - voice.typing) * Math.min(1, dt * 7);
+  const previousRms = voice.audio.x;
+  for (let i = 0; i < 4; i++) {
+    const current = voice.audio.getComponent(i);
+    const target = voice.audioTarget.getComponent(i);
+    const rate = target > current ? 1 - Math.exp(-dt / 0.035) : 1 - Math.exp(-dt / 0.16);
+    voice.audio.setComponent(i, current + (target - current) * rate);
+  }
+  voice.onset = Math.max(voice.onset * Math.exp(-dt * 8), Math.min(1, Math.max(0, voice.audio.x - previousRms) * 3));
+  U.uAudio.value.copy(voice.audio);
+  U.uOnset.value = voice.onset;
   voice.energy *= Math.pow(0.015, dt);
   voice.flash *= Math.pow(0.006, dt);
 
@@ -844,7 +926,7 @@ function animate(timestamp) {
 
   U.uPulse.value = Math.min(1.5, params.pulse + voice.energy * 0.65 + voice.speaking * 0.14 + voice.thinking * 0.08 + voice.typing * 0.12);
   U.uChaos.value = Math.min(1.2, params.chaos + voice.speaking * 0.10 + voice.listening * 0.06 + voice.thinking * 0.08 + voice.typing * 0.16);
-  bloom.strength = params.glow + voice.energy * 0.32 + voice.speaking * 0.1 + voice.thinking * 0.05 + voice.typing * 0.18;
+  bloom.strength = params.glow + voice.energy * 0.32 + voice.audio.x * 0.35 + voice.onset * 0.12 + voice.thinking * 0.05 + voice.typing * 0.18;
 
   gradePass.uniforms.uAberr.value = 0.0016 + params.chaos * 0.0042 + voice.energy * 0.0018;
 

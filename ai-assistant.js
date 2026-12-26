@@ -16,7 +16,7 @@
     const voice = activeVoice;
     activeVoice = null;
     voice.controller.abort();
-    clearInterval(voice.pulseTimer);
+    voice.analysis?.stop();
     try { voice.source?.stop(); } catch { /* already ended */ }
     window.Fluctlight?.setSpeaking(false);
     voice.button.textContent = voice.label;
@@ -57,12 +57,14 @@
           const source = voiceContext.createBufferSource();
           voice.source = source;
           source.buffer = audio;
-          source.connect(voiceContext.destination);
-          source.onended = resolve;
+          voice.analysis = window.FluctlightAudio.connect(voiceContext, source, (levels) => window.Fluctlight?.setAudioLevels(levels));
+          source.onended = () => {
+            voice.analysis?.stop();
+            voice.analysis = null;
+            resolve();
+          };
           source.start();
           window.Fluctlight?.setSpeaking(true);
-          clearInterval(voice.pulseTimer);
-          voice.pulseTimer = setInterval(() => window.Fluctlight?.pulse(0.12), 240);
         });
       }
     } catch (error) {

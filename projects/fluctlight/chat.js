@@ -414,6 +414,19 @@ async function readAssistantStream(messages, token) {
   buffer += decoder.decode();
   if (buffer.trim()) consumeFrame(buffer);
   fullReply = cleanStreamText(rawReply).trim();
+  if (!fullReply && token === speechToken) {
+    const fallback = await fetch(chatEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages, stream: false, fallback: true }),
+      signal: AbortSignal.timeout(55_000),
+    });
+    if (fallback.ok) {
+      const result = await fallback.json();
+      fullReply = cleanStreamText(result.reply || '').trim();
+      pendingSpeech = fullReply;
+    }
+  }
   const leftover = pendingSpeech;
   if (leftover.trim()) queueSpeech(leftover, token);
   if (!fullReply) throw new Error('assistant_empty_reply');

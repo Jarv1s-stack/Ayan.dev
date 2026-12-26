@@ -14,6 +14,9 @@ const isGitHubPages = location.hostname === 'jarv1s-stack.github.io';
 const chatEndpoint = isGitHubPages
   ? 'https://ayan-dev-projects.vercel.app/api/chat'
   : new URL('../../api/chat', location.href);
+const voiceEndpoint = isGitHubPages
+  ? 'https://ayan-dev-projects.vercel.app/api/tts'
+  : new URL('../../api/tts', location.href);
 let busy = false;
 let speechToken = 0;
 let audioContext = null;
@@ -92,123 +95,29 @@ function nextSpeechBoundary(text, force = false) {
 function queueSpeech(text, token) {
   const clean = text.trim();
   if (!clean || token !== speechToken) return;
-  const slot = { text, promise: isGitHubPages ? null : requestFishAudio(clean, token) };
+  const slot = { text, promise: requestFishAudio(clean, token) };
   speechQueue.push(slot);
   notifyQueue();
   slot.promise?.catch(() => {});
 }
 
 async function requestFishAudio(text, token) {
-  const response = await fetch(new URL('../../api/tts', location.href), {
+  const response = await fetch(voiceEndpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
     signal: AbortSignal.timeout(45_000),
   });
-  if (!response.ok || !response.body) throw new Error('voice_unavailable');
-
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  const audioParts = [];
-  const alignments = new Map();
-  let buffer = '';
-  let ended = false;
-
-  const consumeFrame = (frame) => {
-    const line = frame.split(/\r?\n/).find((item) => item.startsWith('data:'));
-    if (!line) return;
-    const raw = line.slice(5).trim();
-    if (!raw || raw === '[DONE]') return;
-    let event;
-    try { event = JSON.parse(raw); } catch { return; }
-    if (event.audio_base64) audioParts.push(decodeBase64(event.audio_base64));
-    if (event.alignment && Number.isFinite(Number(event.chunk_seq))) {
-      alignments.set(Number(event.chunk_seq), {
-        offset: Number(event.chunk_audio_offset_sec) || 0,
-        alignment: event.alignment,
-      });
-    }
-    if (token !== speechToken) ended = true;
-  };
-
-  while (!ended) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const frames = buffer.split(/\r?\n\r?\n/);
-    buffer = frames.pop() || '';
-    for (const frame of frames) consumeFrame(frame);
-  }
-  buffer += decoder.decode();
-  if (buffer.trim()) consumeFrame(buffer);
-  if (token !== speechToken) throw new Error('speech_cancelled');
-  const bytes = concatBytes(audioParts);
-  if (!bytes.length) throw new Error('voice_empty_audio');
-
+  if (!response.ok) throw new Error('voice_unavailable');
+  const bytes = await response.arrayBuffer();
+  if (!bytes.byteLength || token !== speechToken) throw new Error('voice_empty_audio');
   const context = prepareAudio();
   if (!context) throw new Error('audio_context_unavailable');
-  const audioBuffer = await context.decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-  return { audioBuffer, timeline: buildTimeline(text, alignments, audioBuffer.duration) };
-}
-
-function decodeBase64(value) {
-  const binary = atob(value);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-  return bytes;
-}
-
-function concatBytes(parts) {
-  const result = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
-  let offset = 0;
-  for (const part of parts) { result.set(part, offset); offset += part.length; }
-  return result;
-}
-
-function normalizedMap(value) {
-  const chars = [];
-  const positions = [];
-  for (let index = 0; index < value.length; index += 1) {
-    const normalized = value[index].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
-    if (/[\p{L}\p{N}]/u.test(normalized)) {
-      chars.push(normalized);
-      positions.push(index);
-    }
-  }
-  return { value: chars.join(''), positions };
-}
-
-function buildTimeline(text, alignments, duration) {
-  const source = normalizedMap(text);
-  const timeline = [];
-  let searchFrom = 0;
-  const chunks = [...alignments.entries()].sort(([left], [right]) => left - right);
-  for (const [, item] of chunks) {
-    for (const segment of item.alignment?.segments || []) {
-      const phrase = normalizedMap(String(segment.text || '')).value;
-      if (!phrase) continue;
-      const found = source.value.indexOf(phrase, searchFrom);
-      if (found < 0) continue;
-      const last = found + phrase.length - 1;
-      const from = timeline.length ? timeline[timeline.length - 1].to : 0;
-      const to = Math.max(from, source.positions[last] + 1);
-      timeline.push({
-        start: Math.max(0, item.offset + Number(segment.start || 0)),
-        end: Math.max(0, item.offset + Number(segment.end || 0)),
-        from,
-        to,
-      });
-      searchFrom = last + 1;
-    }
-  }
-
-  if (!timeline.length) {
-    return [{ start: 0, end: Math.max(0.5, duration), from: 0, to: text.length }];
-  }
-  if (timeline[timeline.length - 1].to < text.length) {
-    timeline[timeline.length - 1].to = text.length;
-  }
-  return timeline;
+  const audioBuffer = await context.decodeAudioData(bytes);
+  return {
+    audioBuffer,
+    timeline: [{ start: 0, end: Math.max(0.5, audioBuffer.duration), from: 0, to: text.length }],
+  };
 }
 
 function revealCountAt(timeline, elapsed, length) {

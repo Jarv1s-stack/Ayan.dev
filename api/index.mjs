@@ -197,6 +197,20 @@ export default {
   async fetch(request) {
     const route = new URL(request.url).searchParams.get('route');
     if (route === 'chat') return handleGatewayChat(request);
+    if (route === 'tts' && request.headers.get('origin') === 'https://jarv1s-stack.github.io') {
+      const headers = {
+        'access-control-allow-origin': 'https://jarv1s-stack.github.io',
+        'access-control-allow-methods': 'POST, OPTIONS',
+        'access-control-allow-headers': 'Content-Type',
+        'access-control-max-age': '600',
+        vary: 'Origin',
+      };
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+      const response = await handleCloneTts(request);
+      const combined = new Headers(response.headers);
+      for (const [name, value] of Object.entries(headers)) combined.set(name, value);
+      return new Response(response.body, { status: response.status, headers: combined });
+    }
     if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
     if (route === 'telegram') return handleTelegram(request);
     if (route === 'telegram-setup') return handleTelegramSetup(request);

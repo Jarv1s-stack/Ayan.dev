@@ -1,13 +1,13 @@
 # Voice mode
 
-Voice mode uses multilingual Whisper Small via Transformers.js 3.8.1 and ONNX Runtime Web. Recognition runs in a browser worker using quantized WebAssembly. Microphone audio stays on the device. The resulting text is sent to the existing chat endpoint to generate a reply.
+Voice mode uses [Vosk](https://alphacephei.com/vosk/) through vosk-browser 0.0.8. Recognition runs in WebAssembly inside a browser worker. Microphone audio stays on the device. The transcript is sent to the existing chat endpoint to generate a reply.
 
-The model is pinned to revision `36050c46d777d46dc4b5f43f6d90574fc38f8732` on [Hugging Face](https://huggingface.co/onnx-community/whisper-small). The first use downloads roughly 250 MB of model files. Browser caching can reduce subsequent downloads. Network access is required for the initial download and chat replies. Microphone access requires HTTPS or localhost.
+Russian and English use separate small models from the [official model list](https://alphacephei.com/vosk/models). Select RU or EN before starting. The selected model is served from this site and cached in browser storage when available. The first download is approximately 45 MB for Russian or 40 MB for English.
 
-Microphone capture starts as soon as permission and the audio worklet are ready. While the model loads, completed utterances are kept in memory and processed in order when it is ready. The queue holds up to four utterances. Stopping voice mode discards any pending recordings.
+Microphone capture starts after permission and audio setup. Completed utterances are kept in memory while the model loads and processed in order when ready. The queue holds up to four utterances. Stopping voice mode discards pending recordings. Microphone access requires HTTPS or localhost.
 
-Replies use an installed local system voice when available. If no matching local voice is installed, the reply remains visible as text. Voice recognition and local speech synthesis require no paid API. The existing chat service has its own usage limits and costs.
+Replies use an installed local system voice when available. Otherwise the reply remains visible as text. Recognition and local speech synthesis require no paid API. The existing chat service has its own usage limits and costs. Recognition accuracy varies with the microphone, noise, and pronunciation. Vosk's small models may omit punctuation or misrecognize names.
 
-The vendored runtime licenses are in `vendor/`. Supported language choices are Russian, English, and automatic detection. Recognition can vary with microphone quality, background noise, and pronunciation.
+The models are repackaged from `vosk-model-small-ru-0.22.zip` and `vosk-model-small-en-us-0.15.zip` as gzipped tar archives, preserving their model files. Vosk and these models are Apache 2.0 licensed. The runtime license is in `vendor/`.
 
-The vendored Transformers.js build is adjusted to skip WebGPU detection because this mode always uses WASM. Its informational warning for responses without a visible Content-Length is removed, as the upstream code already handles streaming without that header. After replacing the upstream 3.8.1 build, run `node vendor/patch-runtime.cjs` from this directory to reapply the adjustments.
+The vendored vosk-browser bundle is adjusted to skip its IndexedDB filesystem sync. The application caches the compressed model itself, and the extracted filesystem stays in memory. After replacing the upstream 0.0.8 bundle, run `node vendor/patch-vosk.cjs` from this directory to reapply the adjustment.

@@ -425,8 +425,8 @@ const voiceToggle = document.getElementById('voice-mode-toggle');
 const voiceStatus = document.getElementById('voice-mode-status');
 const voiceLanguage = document.getElementById('voice-language');
 const voiceLabels = {
-  idle: 'Локально · первая загрузка ~250 МБ', permission: 'Разрешите доступ к микрофону',
-  loading: 'Загрузка Whisper', arming: 'Жду короткую паузу…', listening: 'Слушаю вас', hearing: 'Слышу речь',
+  idle: 'Vosk · локально · первая загрузка ~45 МБ', permission: 'Разрешите доступ к микрофону',
+  loading: 'Загрузка Vosk', arming: 'Жду короткую паузу…', listening: 'Слушаю вас', hearing: 'Слышу речь',
   queued: 'Запись сохранена · готовлю распознавание',
   transcribing: 'Распознаю речь…', sending: 'Отвечаю…', speaking: 'Озвучиваю…',
 };
@@ -437,9 +437,10 @@ voiceMode = new VoiceMode({
   onUtterance: text => submitMessage(text, true),
   onState: (phase, detail) => {
     const active = !['idle', 'error'].includes(phase);
+    voiceLanguage.disabled = active;
     voiceToggle.setAttribute('aria-pressed', String(active));
     voiceToggle.textContent = active ? 'Выключить голос' : 'Голосовой режим';
-    const errors = { permissionDenied: 'Доступ к микрофону запрещён', unsupported: 'Нужен современный браузер и HTTPS', microphone: 'Микрофон недоступен', recognition: 'Не удалось загрузить Whisper. Повторите попытку.' };
+    const errors = { permissionDenied: 'Доступ к микрофону запрещён', unsupported: 'Нужен современный браузер и HTTPS', microphone: 'Микрофон недоступен', recognition: 'Не удалось запустить Vosk. Проверьте интернет и повторите.' };
     voiceStatus.textContent = phase === 'error' ? (errors[detail] || errors.recognition)
       : detail?.preparing ? `${phase === 'hearing' ? 'Записываю · ответ после загрузки' : 'Можно говорить · распознавание готовится'}${typeof detail.progress === 'number' ? ` · ${detail.progress}%` : ''}`
       : detail === 'noLocalVoice' ? 'Локальный голос недоступен. Ответ показан текстом.'

@@ -47,13 +47,8 @@ export class VoiceMode {
       this.worker.onmessage = ({ data }) => {
         if (generation !== this.generation) return;
         if (data.type === 'progress') {
-          if (!this.modelReady && data.event.status === 'progress' && /(?:encoder|decoder)/.test(data.event.file || '')) {
-            this.progress ||= new Map();
-            this.progress.set(data.event.file, { loaded: data.event.loaded, total: data.event.total });
-            const entries = [...this.progress.values()];
-            const total = entries.reduce((n, item) => n + (item.total || 0), 0);
-            const loaded = entries.reduce((n, item) => n + (item.loaded || 0), 0);
-            this.modelProgress = total ? Math.round(loaded / total * 100) : null;
+          if (!this.modelReady) {
+            this.modelProgress = data.percent;
             if (['listening', 'hearing'].includes(this.phase)) this.state(this.phase);
           }
         } else if (data.type === 'ready') this.onModelReady();
@@ -63,7 +58,7 @@ export class VoiceMode {
       this.worker.onerror = () => { if (generation === this.generation) this.fail('recognition'); };
       // Capture immediately while the worker downloads and initializes the model.
       this.listen(undefined, true);
-      this.worker.postMessage({ type: 'load' });
+      this.worker.postMessage({ type: 'load', language: this.getLanguage() });
     } catch (error) {
       if (generation !== this.generation) return;
       this.fail(error.name === 'NotAllowedError' || error.name === 'SecurityError' ? 'permissionDenied' : error.message === 'unsupported' ? 'unsupported' : 'microphone');

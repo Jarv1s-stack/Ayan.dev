@@ -1,34 +1,100 @@
-import { pipeline, env } from './vendor/transformers.min.js';
+import './vendor/vosk.js';
 
-const MODEL = 'onnx-community/whisper-small';
-const REVISION = '36050c46d777d46dc4b5f43f6d90574fc38f8732';
-env.allowLocalModels = false;
-env.useBrowserCache = true;
-env.backends.onnx.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href;
-// Single-threaded WASM works on static hosting without cross-origin isolation.
-env.backends.onnx.wasm.numThreads = 1;
-
-let recognizer;
+const MODEL_URLS = {
+  ru: new URL('./models/vosk-small-ru-v1.tar.gz', import.meta.url).href,
+  en: new URL('./models/vosk-small-en-v1.tar.gz', import.meta.url).href,
+};
+let model;
 let loading;
-function load() {
-  if (!loading) loading = pipeline('automatic-speech-recognition', MODEL, {
-    device: 'wasm', dtype: 'q8', revision: REVISION,
-    progress_callback: (event) => self.postMessage({ type: 'progress', event }),
-  }).then((model) => { recognizer = model; return model; }).catch((error) => { loading = null; throw error; });
-  return loading;
+
+async function loadModel(language) {
+  const url = MODEL_URLS[language] || MODEL_URLS.ru;
+  let cache;
+  try { cache = await caches.open('fluctlight-vosk-v1'); } catch { /* HTTP cache remains available. */ }
+  let response = await cache?.match(url);
+  if (!response) response = await fetch(url);
+  if (!response.ok) throw new Error('Model download failed');
+  const total = Number(response.headers.get('content-length')) || 0;
+  const reader = response.body.getReader();
+  const chunks = [];
+  let loaded = 0, lastPercent = -1;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    loaded += value.byteLength;
+    const percent = total ? Math.min(100, Math.round(loaded / total * 100)) : -1;
+    if (percent >= 0 && percent !== lastPercent) {
+      lastPercent = percent;
+      self.postMessage({ type: 'progress', percent });
+    }
+  }
+  const blob = new Blob(chunks, { type: 'application/gzip' });
+  if (cache && !await cache.match(url)) {
+    try { await cache.put(url, new Response(blob, { headers: { 'content-type': 'application/gzip' } })); } catch { /* Storage may be full. */ }
+  }
+  const modelUrl = URL.createObjectURL(blob);
+  try {
+    model = new globalThis.Vosk.Model(modelUrl, -2);
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Model initialization timed out')), 90000);
+      model.addEventListener('load', event => {
+        clearTimeout(timer);
+        if (event.detail.result) resolve();
+        else reject(new Error('Model initialization failed'));
+      }, { once: true });
+      model.addEventListener('error', () => {
+        clearTimeout(timer);
+        reject(new Error('Model initialization failed'));
+      }, { once: true });
+    });
+  } finally {
+    URL.revokeObjectURL(modelUrl);
+  }
+}
+
+function transcribe(audio) {
+  return new Promise((resolve, reject) => {
+    const recognizer = new model.KaldiRecognizer(16000);
+    const parts = [];
+    let offset = 0, final = false;
+    const timer = setTimeout(() => finish(new Error('Recognition timed out')), 60000);
+    function finish(error) {
+      clearTimeout(timer);
+      recognizer.remove();
+      if (error) reject(error);
+      else resolve(parts.join(' ').trim());
+    }
+    function next() {
+      if (offset < audio.length) {
+        const chunk = audio.subarray(offset, offset + 4096);
+        offset += chunk.length;
+        recognizer.acceptWaveformFloat(chunk, 16000);
+      } else {
+        final = true;
+        recognizer.retrieveFinalResult();
+      }
+    }
+    recognizer.on('partialresult', next);
+    recognizer.on('result', message => {
+      if (message.result?.text) parts.push(message.result.text);
+      if (final) finish();
+      else next();
+    });
+    recognizer.on('error', () => finish(new Error('Recognition failed')));
+    next();
+  });
 }
 
 self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'load') {
-      await load();
+      loading ||= loadModel(data.language);
+      await loading;
       self.postMessage({ type: 'ready' });
     } else if (data.type === 'transcribe') {
-      const model = recognizer || await load();
-      const options = { task: 'transcribe', chunk_length_s: 20, stride_length_s: 3, max_new_tokens: 256 };
-      if (data.language === 'ru' || data.language === 'en') options.language = data.language;
-      const result = await model(data.audio, options);
-      self.postMessage({ type: 'transcript', text: result.text?.trim() || '' });
+      if (!model?.ready) throw new Error('Model is not ready');
+      self.postMessage({ type: 'transcript', text: await transcribe(data.audio) });
     }
   } catch (error) {
     self.postMessage({ type: 'error', message: String(error?.message || error) });

@@ -245,24 +245,24 @@
   let voiceLoading = false;
   const VOICE_TEXT = {
     ru: {
-      button: 'Голосовой режим', stop: 'Выключить голос', hint: 'Локально · первая загрузка ~250 МБ',
-      permission: 'Разрешите доступ к микрофону', loading: 'Загрузка Whisper', arming: 'Жду короткую паузу…', listening: 'Слушаю вас',
+      button: 'Голосовой режим', stop: 'Выключить голос', hint: 'Vosk · локально · первая загрузка ~45 МБ',
+      permission: 'Разрешите доступ к микрофону', loading: 'Загрузка Vosk', arming: 'Жду короткую паузу…', listening: 'Слушаю вас',
       preparing: 'Можно говорить · распознавание готовится', recording: 'Записываю · ответ после загрузки', queued: 'Запись сохранена · готовлю распознавание',
       hearing: 'Слышу речь', transcribing: 'Распознаю речь…', sending: 'Отвечаю…', speaking: 'Озвучиваю…',
       noLocalVoice: 'Локальный голос недоступен. Ответ показан текстом.', auto: 'Авто',
       permissionDenied: 'Доступ к микрофону запрещён. Проверьте разрешения сайта.',
       unsupported: 'Этот браузер не поддерживает локальный микрофон. Откройте сайт по HTTPS в современном браузере.',
-      microphone: 'Не удалось подключить микрофон.', recognition: 'Не удалось загрузить или запустить Whisper. Проверьте интернет и повторите.',
+      microphone: 'Не удалось подключить микрофон.', recognition: 'Не удалось запустить Vosk. Проверьте интернет и повторите.',
     },
     en: {
-      button: 'Voice mode', stop: 'Stop voice mode', hint: 'On-device · first download ~250 MB',
-      permission: 'Allow microphone access', loading: 'Loading Whisper', arming: 'Waiting for a brief pause…', listening: 'Listening',
+      button: 'Voice mode', stop: 'Stop voice mode', hint: 'Vosk · on-device · first download ~45 MB',
+      permission: 'Allow microphone access', loading: 'Loading Vosk', arming: 'Waiting for a brief pause…', listening: 'Listening',
       preparing: 'You can speak · recognition is preparing', recording: 'Recording · reply after loading', queued: 'Recording saved · preparing recognition',
       hearing: 'Hearing speech', transcribing: 'Transcribing…', sending: 'Thinking…', speaking: 'Speaking…',
       noLocalVoice: 'No local voice is available. The reply is shown as text.', auto: 'Auto',
       permissionDenied: 'Microphone access was denied. Check site permissions.',
       unsupported: 'Local microphone input requires a supported browser and HTTPS.',
-      microphone: 'Could not connect the microphone.', recognition: 'Whisper could not load or run. Check your connection and retry.',
+      microphone: 'Could not connect the microphone.', recognition: 'Vosk could not load or run. Check your connection and retry.',
     },
   };
 
@@ -270,6 +270,7 @@
     if (!els.voiceToggle) return;
     const t = VOICE_TEXT[state.lang];
     const active = !['idle', 'error'].includes(phase);
+    els.voiceLanguage.disabled = active;
     els.voiceToggle.setAttribute('aria-pressed', String(active));
     els.voiceToggle.querySelector('span').textContent = active ? t.stop : t.button;
     els.voiceStatus.textContent = phase === 'error' ? (t[detail] || t.recognition)
@@ -349,7 +350,7 @@
       <div class="ai-suggestions" id="ai-suggestions"></div>
       <div class="ai-voice-bar">
         <button type="button" id="ai-voice-toggle" aria-pressed="false"><i class="fa-solid fa-microphone" aria-hidden="true"></i><span></span></button>
-        <select id="ai-voice-language" aria-label="Speech language"><option value="ru">RU</option><option value="en">EN</option><option value="auto">Auto</option></select>
+        <select id="ai-voice-language" aria-label="Speech language"><option value="ru">RU</option><option value="en">EN</option></select>
         <span id="ai-voice-status" role="status" aria-live="polite"></span>
       </div>
       <div class="ai-input-row">
@@ -375,7 +376,7 @@
       voiceLanguage: panel.querySelector('#ai-voice-language'),
     };
 
-    els.voiceLanguage.value = state.lang === 'ru' ? 'ru' : 'auto';
+    els.voiceLanguage.value = state.lang === 'ru' ? 'ru' : 'en';
     els.voiceToggle.addEventListener('click', toggleVoiceMode);
     updateVoiceUI();
 
@@ -389,7 +390,7 @@
     startLauncherTyping();
     document.addEventListener('portfolio:language-changed', () => {
       state.lang = getLang();
-      els.voiceLanguage.value = state.lang === 'ru' ? 'ru' : 'auto';
+      if (!voiceMode?.active) els.voiceLanguage.value = state.lang === 'ru' ? 'ru' : 'en';
       updateVoiceUI(voiceMode?.active ? voiceMode.phase : 'idle');
       const nextText = UI_TEXT[state.lang];
       els.launcher.setAttribute('aria-label', nextText.title);

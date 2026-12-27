@@ -247,6 +247,7 @@
     ru: {
       button: 'Голосовой режим', stop: 'Выключить голос', hint: 'Локально · первая загрузка ~250 МБ',
       permission: 'Разрешите доступ к микрофону', loading: 'Загрузка Whisper', arming: 'Жду короткую паузу…', listening: 'Слушаю вас',
+      preparing: 'Можно говорить · распознавание готовится', recording: 'Записываю · ответ после загрузки', queued: 'Запись сохранена · готовлю распознавание',
       hearing: 'Слышу речь', transcribing: 'Распознаю речь…', sending: 'Отвечаю…', speaking: 'Озвучиваю…',
       noLocalVoice: 'Локальный голос недоступен. Ответ показан текстом.', auto: 'Авто',
       permissionDenied: 'Доступ к микрофону запрещён. Проверьте разрешения сайта.',
@@ -256,6 +257,7 @@
     en: {
       button: 'Voice mode', stop: 'Stop voice mode', hint: 'On-device · first download ~250 MB',
       permission: 'Allow microphone access', loading: 'Loading Whisper', arming: 'Waiting for a brief pause…', listening: 'Listening',
+      preparing: 'You can speak · recognition is preparing', recording: 'Recording · reply after loading', queued: 'Recording saved · preparing recognition',
       hearing: 'Hearing speech', transcribing: 'Transcribing…', sending: 'Thinking…', speaking: 'Speaking…',
       noLocalVoice: 'No local voice is available. The reply is shown as text.', auto: 'Auto',
       permissionDenied: 'Microphone access was denied. Check site permissions.',
@@ -272,6 +274,7 @@
     els.voiceToggle.querySelector('span').textContent = active ? t.stop : t.button;
     els.voiceStatus.textContent = phase === 'error' ? (t[detail] || t.recognition)
       : phase === 'idle' ? t.hint
+      : detail?.preparing ? `${phase === 'hearing' ? t.recording : t.preparing}${typeof detail.progress === 'number' ? ` · ${detail.progress}%` : ''}`
       : detail === 'noLocalVoice' ? `${t.listening} · ${t.noLocalVoice}`
       : phase === 'loading' && typeof detail === 'number' ? `${t.loading} · ${detail}%` : (t[phase] || t.hint);
     els.voiceStatus.classList.toggle('is-error', phase === 'error');

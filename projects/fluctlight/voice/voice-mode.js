@@ -7,11 +7,20 @@ export class VoiceMode {
     this.generation = 0;
     this.phase = 'idle';
   }
-  state(phase, detail) { this.phase = phase; this.onState(phase, detail); }
+  state(phase, detail) {
+    this.phase = phase;
+    if (!this.modelReady && ['listening', 'hearing'].includes(phase)) {
+      detail = { preparing: true, progress: this.modelProgress };
+    }
+    this.onState(phase, detail);
+  }
   async start() {
     if (this.active) return;
     const generation = ++this.generation;
     this.active = true;
+    this.modelReady = false;
+    this.modelProgress = null;
+    this.pending = [];
     try {
       if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) throw new Error('unsupported');
       this.state('permission');
@@ -34,36 +43,53 @@ export class VoiceMode {
       this.mute.gain.value = 0;
       this.input.connect(this.highpass).connect(this.capture).connect(this.mute).connect(this.context.destination);
       this.capture.port.onmessage = ({ data }) => this.frame(data, generation);
-      this.state('loading');
       this.worker = new Worker(new URL('./recognition-worker.js', import.meta.url), { type: 'module' });
       this.worker.onmessage = ({ data }) => {
         if (generation !== this.generation) return;
         if (data.type === 'progress') {
-          if (this.phase === 'loading' && data.event.status === 'progress' && /(?:encoder|decoder)/.test(data.event.file || '')) {
+          if (!this.modelReady && data.event.status === 'progress' && /(?:encoder|decoder)/.test(data.event.file || '')) {
             this.progress ||= new Map();
             this.progress.set(data.event.file, { loaded: data.event.loaded, total: data.event.total });
             const entries = [...this.progress.values()];
             const total = entries.reduce((n, item) => n + (item.total || 0), 0);
             const loaded = entries.reduce((n, item) => n + (item.loaded || 0), 0);
-            this.onState('loading', total ? Math.round(loaded / total * 100) : null);
+            this.modelProgress = total ? Math.round(loaded / total * 100) : null;
+            if (['listening', 'hearing'].includes(this.phase)) this.state(this.phase);
           }
-        } else if (data.type === 'ready') this.listen();
+        } else if (data.type === 'ready') this.onModelReady();
         else if (data.type === 'transcript') this.handleTranscript(data.text, generation);
         else if (data.type === 'error') this.fail('recognition');
       };
       this.worker.onerror = () => { if (generation === this.generation) this.fail('recognition'); };
+      // Capture immediately while the worker downloads and initializes the model.
+      this.listen(undefined, true);
       this.worker.postMessage({ type: 'load' });
     } catch (error) {
       if (generation !== this.generation) return;
       this.fail(error.name === 'NotAllowedError' || error.name === 'SecurityError' ? 'permissionDenied' : error.message === 'unsupported' ? 'unsupported' : 'microphone');
     }
   }
-  listen(detail) {
+  listen(detail, immediate = false) {
     this.gate?.reset();
     this.quietSamples = 0;
     this.quietFloor = Infinity;
     this.listenDetail = detail;
-    this.state('arming');
+    this.state(immediate ? 'listening' : 'arming', detail);
+  }
+  onModelReady() {
+    this.modelReady = true;
+    if (this.phase === 'queued' || (this.phase === 'listening' && this.pending.length)) this.processNext();
+    else if (['listening', 'hearing'].includes(this.phase)) this.state(this.phase);
+  }
+  processNext() {
+    if (!this.modelReady || !this.pending.length) return false;
+    const { audio, language } = this.pending.shift();
+    this.state('transcribing');
+    this.worker.postMessage({ type: 'transcribe', audio, language }, [audio.buffer]);
+    return true;
+  }
+  resumeListening(detail) {
+    if (!this.processNext()) this.listen(detail);
   }
   frame(frame, generation) {
     if (generation !== this.generation) return;
@@ -81,16 +107,21 @@ export class VoiceMode {
     if (!['listening', 'hearing'].includes(this.phase)) return;
     const event = this.gate.push(frame);
     if (event?.type === 'start') this.state('hearing');
-    if (event?.type === 'discard') this.listen();
+    if (event?.type === 'discard') {
+      if (!this.processNext()) this.listen(undefined, !this.modelReady);
+    }
     if (event?.type === 'utterance') {
-      this.state('transcribing');
       const audio = resampleMono(event.audio, this.context.sampleRate);
-      this.worker.postMessage({ type: 'transcribe', audio, language: this.getLanguage() }, [audio.buffer]);
+      this.pending.push({ audio, language: this.getLanguage() });
+      if (this.processNext()) return;
+      // Bound local memory while a slow first download is in progress.
+      if (this.pending.length >= 4) this.state('queued');
+      else this.listen(undefined, true);
     }
   }
   async handleTranscript(text, generation) {
     if (generation !== this.generation) return;
-    if (!text || /^[\s.,!?…]+$/.test(text)) { this.listen(); return; }
+    if (!text || /^[\s.,!?…]+$/.test(text)) { this.resumeListening(); return; }
     this.state('sending');
     try {
       const reply = await this.onUtterance(text);
@@ -98,11 +129,11 @@ export class VoiceMode {
       if (reply) {
         const language = this.getLanguage() === 'auto' ? (/[а-яё]/i.test(reply) ? 'ru' : 'en') : this.getLanguage();
         const spoken = await this.speak(reply, language);
-        if (generation === this.generation) this.listen(spoken === false ? 'noLocalVoice' : undefined);
+        if (generation === this.generation) this.resumeListening(spoken === false ? 'noLocalVoice' : undefined);
         return;
       }
     } catch { /* The chat displays its own request error. */ }
-    if (generation === this.generation) this.listen();
+    if (generation === this.generation) this.resumeListening();
   }
   async speak(text, language) {
     const generation = this.generation;
@@ -144,6 +175,7 @@ export class VoiceMode {
     this.capture = this.input = this.highpass = this.mute = null;
     this.context?.close().catch(() => {}); this.context = null;
     this.gate = null; this.progress = null;
+    this.pending = []; this.modelReady = false; this.modelProgress = null;
     this.onSpeaking(false);
     if (notify) this.state('idle');
   }

@@ -427,6 +427,7 @@ const voiceLanguage = document.getElementById('voice-language');
 const voiceLabels = {
   idle: 'Локально · первая загрузка ~250 МБ', permission: 'Разрешите доступ к микрофону',
   loading: 'Загрузка Whisper', arming: 'Жду короткую паузу…', listening: 'Слушаю вас', hearing: 'Слышу речь',
+  queued: 'Запись сохранена · готовлю распознавание',
   transcribing: 'Распознаю речь…', sending: 'Отвечаю…', speaking: 'Озвучиваю…',
 };
 voiceMode = new VoiceMode({
@@ -440,6 +441,7 @@ voiceMode = new VoiceMode({
     voiceToggle.textContent = active ? 'Выключить голос' : 'Голосовой режим';
     const errors = { permissionDenied: 'Доступ к микрофону запрещён', unsupported: 'Нужен современный браузер и HTTPS', microphone: 'Микрофон недоступен', recognition: 'Не удалось загрузить Whisper. Повторите попытку.' };
     voiceStatus.textContent = phase === 'error' ? (errors[detail] || errors.recognition)
+      : detail?.preparing ? `${phase === 'hearing' ? 'Записываю · ответ после загрузки' : 'Можно говорить · распознавание готовится'}${typeof detail.progress === 'number' ? ` · ${detail.progress}%` : ''}`
       : detail === 'noLocalVoice' ? 'Локальный голос недоступен. Ответ показан текстом.'
       : (voiceLabels[phase] || '') + (phase === 'loading' && typeof detail === 'number' ? ` · ${detail}%` : '');
     window.Fluctlight?.setListening(phase === 'listening' || phase === 'hearing');

@@ -241,6 +241,74 @@
 
   /* ===================== DOM building ===================== */
   let els = {};
+  let voiceMode = null;
+  let voiceLoading = false;
+  const VOICE_TEXT = {
+    ru: {
+      button: 'Голосовой режим', stop: 'Выключить голос', hint: 'Локально · первая загрузка ~250 МБ',
+      permission: 'Разрешите доступ к микрофону', loading: 'Загрузка Whisper', arming: 'Жду короткую паузу…', listening: 'Слушаю вас',
+      hearing: 'Слышу речь', transcribing: 'Распознаю речь…', sending: 'Отвечаю…', speaking: 'Озвучиваю…',
+      noLocalVoice: 'Локальный голос недоступен. Ответ показан текстом.', auto: 'Авто',
+      permissionDenied: 'Доступ к микрофону запрещён. Проверьте разрешения сайта.',
+      unsupported: 'Этот браузер не поддерживает локальный микрофон. Откройте сайт по HTTPS в современном браузере.',
+      microphone: 'Не удалось подключить микрофон.', recognition: 'Не удалось загрузить или запустить Whisper. Проверьте интернет и повторите.',
+    },
+    en: {
+      button: 'Voice mode', stop: 'Stop voice mode', hint: 'On-device · first download ~250 MB',
+      permission: 'Allow microphone access', loading: 'Loading Whisper', arming: 'Waiting for a brief pause…', listening: 'Listening',
+      hearing: 'Hearing speech', transcribing: 'Transcribing…', sending: 'Thinking…', speaking: 'Speaking…',
+      noLocalVoice: 'No local voice is available. The reply is shown as text.', auto: 'Auto',
+      permissionDenied: 'Microphone access was denied. Check site permissions.',
+      unsupported: 'Local microphone input requires a supported browser and HTTPS.',
+      microphone: 'Could not connect the microphone.', recognition: 'Whisper could not load or run. Check your connection and retry.',
+    },
+  };
+
+  function updateVoiceUI(phase = 'idle', detail) {
+    if (!els.voiceToggle) return;
+    const t = VOICE_TEXT[state.lang];
+    const active = !['idle', 'error'].includes(phase);
+    els.voiceToggle.setAttribute('aria-pressed', String(active));
+    els.voiceToggle.querySelector('span').textContent = active ? t.stop : t.button;
+    els.voiceStatus.textContent = phase === 'error' ? (t[detail] || t.recognition)
+      : phase === 'idle' ? t.hint
+      : detail === 'noLocalVoice' ? `${t.listening} · ${t.noLocalVoice}`
+      : phase === 'loading' && typeof detail === 'number' ? `${t.loading} · ${detail}%` : (t[phase] || t.hint);
+    els.voiceStatus.classList.toggle('is-error', phase === 'error');
+    window.Fluctlight?.setListening(phase === 'listening' || phase === 'hearing');
+  }
+
+  async function toggleVoiceMode() {
+    if (voiceMode?.active || voiceLoading) {
+      voiceLoading = false;
+      voiceMode?.stop();
+      updateVoiceUI();
+      return;
+    }
+    stopVoice();
+    voiceLoading = true;
+    updateVoiceUI('permission');
+    try {
+      const { VoiceMode } = await import('./projects/fluctlight/voice/voice-mode.js');
+      if (!voiceLoading) return;
+      voiceMode ||= new VoiceMode({
+        onState: updateVoiceUI,
+        getLanguage: () => els.voiceLanguage.value,
+        onSpeaking: (on) => window.Fluctlight?.setSpeaking(on),
+        onPulse: () => window.Fluctlight?.pulse(0.22),
+        onUtterance: (text) => { els.input.value = text; return sendMessage(true); },
+      });
+      voiceLoading = false;
+      await voiceMode.start();
+    } catch { voiceLoading = false; updateVoiceUI('error', 'recognition'); }
+  }
+
+  function stopVoiceMode() {
+    voiceLoading = false;
+    if (voiceMode?.active) voiceMode.stop();
+    else updateVoiceUI();
+  }
+
   let launcherTimeout;
 
   function buildWidget() {
@@ -276,6 +344,11 @@
       </div>
       <div class="ai-messages" id="ai-messages" role="log" aria-label="${t.conversation}"></div>
       <div class="ai-suggestions" id="ai-suggestions"></div>
+      <div class="ai-voice-bar">
+        <button type="button" id="ai-voice-toggle" aria-pressed="false"><i class="fa-solid fa-microphone" aria-hidden="true"></i><span></span></button>
+        <select id="ai-voice-language" aria-label="Speech language"><option value="ru">RU</option><option value="en">EN</option><option value="auto">Auto</option></select>
+        <span id="ai-voice-status" role="status" aria-live="polite"></span>
+      </div>
       <div class="ai-input-row">
         <textarea id="ai-input" rows="1" aria-label="${t.placeholder}" placeholder="${t.placeholder}"></textarea>
         <button id="ai-send" type="button" aria-label="Send"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
@@ -294,7 +367,14 @@
       input: panel.querySelector('#ai-input'),
       send: panel.querySelector('#ai-send'),
       close: panel.querySelector('#ai-close'),
+      voiceToggle: panel.querySelector('#ai-voice-toggle'),
+      voiceStatus: panel.querySelector('#ai-voice-status'),
+      voiceLanguage: panel.querySelector('#ai-voice-language'),
     };
+
+    els.voiceLanguage.value = state.lang === 'ru' ? 'ru' : 'auto';
+    els.voiceToggle.addEventListener('click', toggleVoiceMode);
+    updateVoiceUI();
 
     renderWelcome();
     wireEvents();
@@ -306,6 +386,8 @@
     startLauncherTyping();
     document.addEventListener('portfolio:language-changed', () => {
       state.lang = getLang();
+      els.voiceLanguage.value = state.lang === 'ru' ? 'ru' : 'auto';
+      updateVoiceUI(voiceMode?.active ? voiceMode.phase : 'idle');
       const nextText = UI_TEXT[state.lang];
       els.launcher.setAttribute('aria-label', nextText.title);
       els.panel.setAttribute('aria-label', nextText.conversation);
@@ -445,6 +527,7 @@
     });
     otherTabs.forEach((tabEl) => {
       tabEl.addEventListener('click', () => {
+          stopVoiceMode();
         stopVoice();
         editorWindow.classList.remove('ai-active');
         if (state.mode === 'embedded') ensureFloating(); // stays closed, just moves back to the corner
@@ -572,6 +655,7 @@
       button.addEventListener('click', () => speakReply(spokenText, button));
       bubble.appendChild(button);
       state.messages.push({ role: 'assistant', content: reply });
+      return reply;
     } catch (error) {
       removeTypingIndicator();
       appendAssistantBubble(error.name === 'AbortError' ? t.timeout : t.error, false);
@@ -587,9 +671,10 @@
     els.input.style.height = Math.min(els.input.scrollHeight, 110) + 'px';
   }
 
-  function sendMessage() {
+  function sendMessage(fromVoice = false) {
     const text = els.input.value.trim();
-    if (!text || state.loading) return;
+    if (!text || state.loading) return Promise.resolve(null);
+    if (fromVoice !== true && voiceMode?.active) stopVoiceMode();
 
     els.suggestions.innerHTML = '';
     appendUserBubble(text);
@@ -599,7 +684,7 @@
     autosizeInput();
     setLoading(true);
 
-    streamAssistantReply().finally(() => setLoading(false));
+    return streamAssistantReply().finally(() => setLoading(false));
   }
 
   function setLoading(isLoading) {
@@ -620,6 +705,7 @@
   }
 
   function closePanel() {
+    stopVoiceMode();
     stopVoice();
     if (state.mode === 'hero') {
       const trigger = document.querySelector('[data-fluctlight-chat]');
@@ -655,6 +741,8 @@
   }
 
   function wireEvents() {
+    window.addEventListener('pagehide', stopVoiceMode);
+    document.addEventListener('visibilitychange', () => { if (document.hidden && voiceMode?.active) stopVoiceMode(); });
     const dialog = document.getElementById('fluctlight-dialog');
     window.visualViewport?.addEventListener('resize', fitHeroDialog);
     window.visualViewport?.addEventListener('scroll', fitHeroDialog);

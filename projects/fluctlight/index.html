@@ -31,6 +31,11 @@
   <h1 class="sr-only">Fluctlight</h1>
   <output class="chat__reply" id="chatLog" aria-live="polite" aria-relevant="text"></output>
   <p class="sr-only" id="chatStatus" role="status" aria-live="polite">Готов к сообщению.</p>
+  <div class="standalone-voice">
+    <button id="voice-mode-toggle" type="button" aria-pressed="false">Голосовой режим</button>
+    <select id="voice-language" aria-label="Язык речи"><option value="ru">RU</option><option value="en">EN</option><option value="auto">Авто</option></select>
+    <span id="voice-mode-status" role="status" aria-live="polite">Локально · первая загрузка ~250 МБ</span>
+  </div>
   <form class="chat__row" id="chatForm" autocomplete="off">
     <input type="text" id="chatInput" class="chat__input" maxlength="2000" placeholder="Напиши мне…" aria-label="Сообщение Аяну" />
   </form>

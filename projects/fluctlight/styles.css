@@ -49,6 +49,15 @@ html, body {
 #noWebgl[hidden] { display: none; }
 
 .experience { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.standalone-voice {
+  position:fixed; top:max(14px, env(safe-area-inset-top)); left:14px; display:flex; align-items:center;
+  flex-wrap:wrap; gap:8px; max-width:calc(100vw - 28px); padding:8px 10px;
+  border:1px solid #28434c; border-radius:12px; background:#0c1521e8; color:#a6c2c9; font:12px system-ui;
+}
+.standalone-voice button,.standalone-voice select {
+  padding:7px 9px; border:1px solid #36535d; border-radius:7px; color:#b1e9e2; background:#15252c; cursor:pointer;
+}
+.standalone-voice button[aria-pressed="true"] { color:#58f0d8; border-color:#58f0d8; }
 .experience > * { pointer-events: auto; }
 
 .chat__reply {

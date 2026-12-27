@@ -884,7 +884,6 @@ if (embedded && 'ResizeObserver' in window) {
 
 function renderStatic() {
   if (document.hidden || motionEnabled) return;
-  controls.update();
   composer.render();
 }
 

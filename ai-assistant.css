@@ -148,6 +148,19 @@
   display:flex; align-items:flex-end; gap:8px; padding: 12px; border-top: 1px solid var(--border);
   background: var(--surface-2); flex-shrink:0;
 }
+.ai-voice-bar{
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 9px; padding:8px 14px;
+  border-top:1px solid var(--border); background:var(--surface-2); flex-shrink:0;
+}
+.ai-voice-bar button,.ai-voice-bar select{
+  border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text-muted);
+  font:600 .73rem var(--font-body); padding:6px 8px; cursor:pointer;
+}
+.ai-voice-bar button{ display:inline-flex; align-items:center; gap:6px; }
+.ai-voice-bar button[aria-pressed="true"]{ border-color:var(--accent); color:var(--accent); }
+.ai-voice-bar select{ padding:5px; }
+#ai-voice-status{ font:400 .69rem var(--font-body); color:var(--text-muted); }
+#ai-voice-status.is-error{ color:#f5a69d; }
 #ai-input{
   flex:1; resize:none; max-height: 110px; min-height: 22px; font-family: var(--font-body); font-size: .87rem;
   background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm);

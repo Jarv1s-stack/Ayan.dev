@@ -1,6 +1,8 @@
 /* Fluctlight: stream the answer, prepare Fish Audio in parallel, and reveal
    each character against Fish Audio's word timestamps. Provider keys stay server-side. */
 
+import { VoiceMode } from './voice/voice-mode.js';
+
 const chatLog = document.getElementById('chatLog');
 const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
@@ -28,6 +30,7 @@ let queueWaiters = [];
 let speechDone = false;
 let fullReply = '';
 let renderedReply = '';
+let voiceMode;
 
 function setStatus(state, message) {
   document.body.dataset.state = state;
@@ -96,6 +99,7 @@ function nextSpeechBoundary(text, force = false) {
 }
 
 function queueSpeech(text, token) {
+  if (voiceMode?.active) return;
   const clean = text.trim();
   if (!clean || token !== speechToken) return;
   const slot = { text, promise: requestFishAudio(clean, token) };
@@ -366,6 +370,7 @@ async function askAI(userText, token) {
     notifyQueue();
     await player;
     if (token === speechToken && renderedReply.length < reply.length) appendOutput(reply.slice(renderedReply.length));
+    return reply;
   } catch {
     speechDone = true;
     notifyQueue();
@@ -374,6 +379,7 @@ async function askAI(userText, token) {
     else if (token === speechToken && !renderedReply) replaceOutput('Сейчас не получилось ответить. Попробуй ещё раз чуть позже.');
     setStatus('error', 'Ответ не получен');
     window.Fluctlight?.setThinking(false);
+    return null;
   } finally {
     if (token === speechToken) {
       chatLog.dataset.streaming = 'false';
@@ -384,7 +390,7 @@ async function askAI(userText, token) {
   }
 }
 
-async function submitMessage(value) {
+async function submitMessage(value, fromVoice = false) {
   const text = value.trim();
   if (!text || busy) return;
   if (text.length > MAX_MESSAGE_LENGTH) {
@@ -392,9 +398,11 @@ async function submitMessage(value) {
     return;
   }
 
+  if (!fromVoice && voiceMode?.active) voiceMode.stop();
+
   busy = true;
   chatInput.disabled = true;
-  prepareAudio();
+  if (!fromVoice) prepareAudio();
   const token = stopVoiceOutput();
   speechQueue = [];
   queueCursor = 0;
@@ -404,13 +412,42 @@ async function submitMessage(value) {
   replaceOutput('');
   chatLog.dataset.streaming = 'true';
   chatInput.value = '';
-  await askAI(text, token);
+  const reply = await askAI(text, token);
   speechDone = true;
   busy = false;
   chatInput.disabled = false;
-  chatInput.focus();
+  if (!fromVoice) chatInput.focus();
   if (token === speechToken) setStatus('idle', 'Готов к сообщению.');
+  return reply;
 }
+
+const voiceToggle = document.getElementById('voice-mode-toggle');
+const voiceStatus = document.getElementById('voice-mode-status');
+const voiceLanguage = document.getElementById('voice-language');
+const voiceLabels = {
+  idle: 'Локально · первая загрузка ~250 МБ', permission: 'Разрешите доступ к микрофону',
+  loading: 'Загрузка Whisper', arming: 'Жду короткую паузу…', listening: 'Слушаю вас', hearing: 'Слышу речь',
+  transcribing: 'Распознаю речь…', sending: 'Отвечаю…', speaking: 'Озвучиваю…',
+};
+voiceMode = new VoiceMode({
+  getLanguage: () => voiceLanguage.value,
+  onSpeaking: on => window.Fluctlight?.setSpeaking(on),
+  onPulse: () => window.Fluctlight?.pulse(0.22),
+  onUtterance: text => submitMessage(text, true),
+  onState: (phase, detail) => {
+    const active = !['idle', 'error'].includes(phase);
+    voiceToggle.setAttribute('aria-pressed', String(active));
+    voiceToggle.textContent = active ? 'Выключить голос' : 'Голосовой режим';
+    const errors = { permissionDenied: 'Доступ к микрофону запрещён', unsupported: 'Нужен современный браузер и HTTPS', microphone: 'Микрофон недоступен', recognition: 'Не удалось загрузить Whisper. Повторите попытку.' };
+    voiceStatus.textContent = phase === 'error' ? (errors[detail] || errors.recognition)
+      : detail === 'noLocalVoice' ? 'Локальный голос недоступен. Ответ показан текстом.'
+      : (voiceLabels[phase] || '') + (phase === 'loading' && typeof detail === 'number' ? ` · ${detail}%` : '');
+    window.Fluctlight?.setListening(phase === 'listening' || phase === 'hearing');
+  },
+});
+voiceToggle.addEventListener('click', () => voiceMode.active ? voiceMode.stop() : voiceMode.start());
+window.addEventListener('pagehide', () => voiceMode.stop());
+document.addEventListener('visibilitychange', () => { if (document.hidden && voiceMode.active) voiceMode.stop(); });
 
 chatForm.addEventListener('submit', (event) => {
   event.preventDefault();

@@ -7,3 +7,5 @@ The model is pinned to revision `36050c46d777d46dc4b5f43f6d90574fc38f8732` on [H
 Replies use an installed local system voice when available. If no matching local voice is installed, the reply remains visible as text. Voice recognition and local speech synthesis require no paid API. The existing chat service has its own usage limits and costs.
 
 The vendored runtime licenses are in `vendor/`. Supported language choices are Russian, English, and automatic detection. Recognition can vary with microphone quality, background noise, and pronunciation.
+
+The vendored Transformers.js build is adjusted to skip WebGPU detection because this mode always uses WASM. Its informational warning for responses without a visible Content-Length is removed, as the upstream code already handles streaming without that header. After replacing the upstream 3.8.1 build, run `node vendor/patch-runtime.cjs` from this directory to reapply the adjustments.
